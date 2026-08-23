@@ -408,113 +408,45 @@ function initEasterEggs() {
    7.1 深度哲学与密码学彩蛋 (Deep Lore Easter Eggs)
    ========================================================================== */
 function initDeepLoreEasterEggs() {
-    // 1. 「2147 整数溢出」：仅当鼠标悬停时才高速递增至溢出
-    const overflowBox = document.getElementById('overflow-counter-box');
-    const overflowText = document.getElementById('overflow-value-text');
-    const overflowBadge = document.getElementById('overflow-badge');
-    
-    if (overflowBox && overflowText) {
-        const BASE_VALUE = 2147480000;
-        const MAX_INT32 = 2147483647;
-        const MIN_INT32 = -2147483648;
-        let currentValue = BASE_VALUE;
-        let incrementTimer = null;
-        let hasOverflowed = false;
-
-        overflowBox.addEventListener('mouseenter', () => {
-            if (hasOverflowed) return;
-            incrementTimer = setInterval(() => {
-                currentValue += Math.floor(Math.random() * 500 + 400);
-                if (currentValue >= MAX_INT32) {
-                    currentValue = MIN_INT32;
-                    hasOverflowed = true;
-                    clearInterval(incrementTimer);
-                    
-                    overflowText.textContent = currentValue.toLocaleString();
-                    overflowText.classList.add('text-red-400', 'animate-pulse');
-                    if (overflowBadge) overflowBadge.classList.remove('hidden');
-                    
-                    if (window.audioEngine) window.audioEngine.playGlitchWarning();
-                    
-                    // 屏幕轻微瞬间故障微抖动
-                    document.body.style.filter = 'invert(15%) contrast(150%)';
-                    setTimeout(() => {
-                        document.body.style.filter = 'none';
-                    }, 250);
-                } else {
-                    overflowText.textContent = currentValue.toLocaleString();
-                    if (window.audioEngine && Math.random() > 0.6) window.audioEngine.playBeep(1400, 0.015);
-                }
-            }, 35);
-        });
-
-        overflowBox.addEventListener('mouseleave', () => {
-            clearInterval(incrementTimer);
-            if (!hasOverflowed) {
-                currentValue = BASE_VALUE;
-                overflowText.textContent = BASE_VALUE.toLocaleString();
-            } else {
-                // 3 秒后自动重置状态
-                setTimeout(() => {
-                    hasOverflowed = false;
-                    currentValue = BASE_VALUE;
-                    overflowText.textContent = BASE_VALUE.toLocaleString();
-                    overflowText.classList.remove('text-red-400', 'animate-pulse');
-                    if (overflowBadge) overflowBadge.classList.add('hidden');
-                }, 3000);
-            }
-        });
-    }
-
-    // 2. 「開出向陽的花」点击触发虚爆光晕冲击
+    // 1. 「開出向陽的花」点击联动虚爆破晓：极简粒子微光冲击，平滑导向虚爆档案
     const sunflowerBtn = document.getElementById('sunflower-trigger');
     if (sunflowerBtn) {
         sunflowerBtn.addEventListener('click', (e) => {
             e.preventDefault();
             if (window.audioEngine) window.audioEngine.playConfirm();
 
-            // 放射性白光虚爆光晕
+            // 极简冷白粒子微光冲击
             const flare = document.createElement('div');
-            flare.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle at center, rgba(255,255,255,1) 0%, rgba(110,231,247,0.8) 40%, rgba(0,0,0,0) 80%);z-index:9999;pointer-events:none;opacity:1;transition:opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);';
+            flare.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle at center, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0) 80%);z-index:9999;pointer-events:none;opacity:1;transition:opacity 0.8s ease-out;';
             document.body.appendChild(flare);
 
             setTimeout(() => {
                 flare.style.opacity = '0';
-                setTimeout(() => flare.remove(), 1200);
-            }, 50);
+                setTimeout(() => flare.remove(), 800);
+            }, 60);
 
-            // 弹出微提示
-            const toast = document.createElement('div');
-            toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-[10000] px-4 py-2 bg-black/90 border border-cyan-300 text-cyan-200 text-xs font-mono rounded shadow-[0_0_20px_rgba(110,231,247,0.5)]';
-            toast.innerHTML = '🌻 // 向阳的花：虚拟天穹坍塌，虚爆撕碎了数字草原。';
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
+            // 平滑滚动至虚爆纪事
+            const targetEl = document.querySelector('#chronology');
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth' });
+            }
         });
     }
 
-    // 3. 「K45-WOM」镜像翻转为 KILLER-MOM
+    // 2. 「K45-WOM」干净解密切换 (无重叠 Bug)
     const cipherMom = document.getElementById('cipher-mom-trigger');
     if (cipherMom) {
-        let isFlipped = false;
-        const toggleCipher = () => {
-            isFlipped = !isFlipped;
-            cipherMom.style.transform = 'rotateX(90deg)';
+        let isDecoded = false;
+        const handleCipherToggle = () => {
+            isDecoded = !isDecoded;
+            cipherMom.textContent = isDecoded ? 'KILLER-MOM' : 'K45-WOM';
+            cipherMom.className = isDecoded
+                ? 'text-red-500 font-mono tracking-widest cursor-pointer select-none hover:text-white transition-colors'
+                : 'text-red-400 font-mono tracking-wider cursor-pointer select-none hover:text-white transition-colors';
             if (window.audioEngine) window.audioEngine.playHover();
-            setTimeout(() => {
-                cipherMom.textContent = isFlipped ? 'KILLER-MOM' : 'K45-WOM';
-                cipherMom.className = isFlipped 
-                    ? 'inline-block cursor-pointer select-none text-red-500 font-bold tracking-widest transition-all' 
-                    : 'inline-block cursor-pointer select-none text-red-400 hover:text-white transition-all underline decoration-dashed decoration-red-500/50 hover:decoration-solid';
-                cipherMom.style.transform = 'rotateX(0deg)';
-            }, 150);
         };
-        cipherMom.addEventListener('click', toggleCipher);
-        cipherMom.addEventListener('mouseenter', () => {
-            if (!isFlipped) toggleCipher();
-        });
-        cipherMom.addEventListener('mouseleave', () => {
-            if (isFlipped) toggleCipher();
-        });
+
+        cipherMom.addEventListener('click', handleCipherToggle);
     }
 }
 
