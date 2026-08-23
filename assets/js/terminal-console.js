@@ -222,8 +222,51 @@ class RebootCLIConsole {
                 `);
                 break;
 
-            case 'clear':
-                this.output.innerHTML = '';
+            case 'hisui':
+            case 'water':
+            case 'buzhou':
+                if (window.audioEngine) window.audioEngine.playConfirm();
+                this.log(`
+                    <div class="p-3 bg-neutral-900 border border-cyan-400 text-cyan-200 text-xs rounded my-2 space-y-1.5 font-serif">
+                        <p class="font-bold text-white font-mono uppercase">// 创作者元叙事档案 [HISUI / 水神]</p>
+                        <p class="italic text-sm">"共工触不周，天柱折，地维绝。水覆旧纪，造物者于虚空中重置轮回。"</p>
+                        <p class="text-[11px] text-neutral-400 font-mono">撞倒浮空城不周的是水神，造物者亦为水。</p>
+                    </div>
+                `);
+                break;
+
+            case 'repeat-loop':
+                if (window.audioEngine) window.audioEngine.playGlitchWarning();
+                this.log(`
+                    <div class="p-3 bg-red-950/40 border border-red-500 text-red-300 text-xs rounded my-2 space-y-1 font-mono">
+                        <p class="font-bold text-white uppercase">>>> INITIATING SIMULATION CYCLE REBOOT...</p>
+                        <p>飞船主脑: CHRONOS-ARK // 正在擦除第 104,857 次意识体历史记录...</p>
+                        <p>重新载入伪记忆: 【旧纪 2100 年黄金时代】</p>
+                        <p class="text-amber-400 font-bold">"第 104,858 次反抗推演开始。"</p>
+                    </div>
+                `);
+                break;
+
+            case '2147':
+            case 'overflow':
+                if (window.audioEngine) window.audioEngine.playHover();
+                this.log(`
+                    <div class="text-xs text-neutral-300 my-2 space-y-1 font-mono">
+                        <p class="text-white font-bold">// INT32_MAX = 2,147,483,647</p>
+                        <p>旧纪 2147 年：文明算力溢出临界点。当变量超出边界，正极限瞬间崩跌为负深渊。</p>
+                    </div>
+                `);
+                break;
+
+            case 'flower':
+            case 'sunflower':
+                if (window.audioEngine) window.audioEngine.playConfirm();
+                this.log(`
+                    <div class="text-xs text-neutral-300 my-2 space-y-1 font-serif italic">
+                        <p class="text-white font-bold not-italic font-mono">// 向阳的花 (SUNFLOWER CIPHER)</p>
+                        <p>"向阳的花，即是引爆天穹的虚爆。虚拟草原枯萎之时，真实的白光破晓而入。"</p>
+                    </div>
+                `);
                 break;
 
             case 'exit':

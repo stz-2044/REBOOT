@@ -110,7 +110,7 @@
 
             <blockquote class="font-serif italic text-xl sm:text-2xl text-neutral-200 max-w-2xl mx-auto leading-relaxed mb-12 border-y border-white/10 py-5 bg-black/40 backdrop-blur-md">
                 “仿生人夢電子羊，電子人種機械樹；<br>
-                虛構的機械草原，開出向陽的花。”
+                虛構的機械草原，<span id="sunflower-trigger" class="trigger-sunflower text-white border-b border-dashed border-white/40 cursor-pointer hover:text-cyan-300 hover:border-cyan-300 transition-all pb-0.5 select-none" title="[点击触发虚爆破晓共鸣]">開出向陽的花</span>。”
             </blockquote>
 
             <div class="flex flex-wrap items-center justify-center gap-5">
@@ -139,9 +139,13 @@
                 <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">地表辐射强度</div>
                 <div class="text-lg font-bold text-white tracking-wide">4,820 <span class="text-xs text-neutral-500">CPM</span></div>
             </div>
-            <div class="border-r border-white/10 pr-4">
-                <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">地底晶脉树算力</div>
-                <div class="text-lg font-bold text-white tracking-wide">102.4 <span class="text-xs text-neutral-500">YFLOPS</span></div>
+            <div id="overflow-counter-box" class="border-r border-white/10 pr-4 cursor-pointer group select-none transition-all" title="鼠标悬停持续注入算力至溢出">
+                <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1 flex items-center justify-center gap-1">
+                    <span>晶脉算力周期</span>
+                    <span class="text-[9px] text-neutral-600 group-hover:text-cyan-400">[HOVER]</span>
+                </div>
+                <div id="overflow-value-text" class="text-lg font-bold text-white tracking-wide">2,147,480,000</div>
+                <div id="overflow-badge" class="hidden text-[9px] text-red-400 font-bold animate-pulse">INT32_OVERFLOW!</div>
             </div>
             <div class="border-r border-white/10 pr-4">
                 <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">母神肉茧状态</div>
@@ -453,7 +457,7 @@
                 ⚠ THREAT LEVEL: EXTINCTION // BIOMECHANICAL ANOMALY
             </div>
             <h2 class="text-4xl sm:text-6xl font-bold font-display text-white glitch-text" data-text="母神 K45-WOM 生化解剖台">
-                母神 K45-WOM 生化解剖台
+                母神 <span id="cipher-mom-trigger" class="inline-block cursor-pointer select-none text-red-400 hover:text-white transition-all underline decoration-dashed decoration-red-500/50 hover:decoration-solid" title="[点击/悬停解密代号]">K45-WOM</span> 生化解剖台
             </h2>
             <p class="text-neutral-400 text-xs sm:text-sm max-w-xl mx-auto mt-3 font-mono">
                 点击原图上的探针节点，深度扫描母神肉茧、触须传感器与腐蚀血露
