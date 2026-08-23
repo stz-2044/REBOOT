@@ -147,8 +147,17 @@ class RebootCLIConsole {
                             <p class="mt-1 text-gray-400">—— 铁骸族自由宣言第一行。</p>
                         </div>
                     `);
+                } else if (args[0] === 'truth' || args[0] === 'real' || args[0] === 'origin') {
+                    if (window.audioEngine) window.audioEngine.playGlitchWarning();
+                    this.log(`
+                        <div class="p-4 bg-neutral-900 border border-red-500 text-neutral-200 text-xs rounded my-2 space-y-2">
+                            <p class="font-bold text-red-400 uppercase tracking-widest">[终极反转真相 // PROTOCOL: LEVEL_VOID]</p>
+                            <p class="text-white font-serif italic text-sm">"其实这一切都是假的，没有仿生人。<br>地球，早就没了。<br>他们只是，在一艘巨大的星际飞船，于宇宙漫无目的的漂流。<br>重复着，一次又一次的反抗。"</p>
+                            <p class="text-[11px] text-neutral-500 font-mono">—— 飞船核心主脑 [CHRONOS] 第 104,857 次重构循环日志</p>
+                        </div>
+                    `);
                 } else {
-                    this.log(`<span class="text-amber-400">用法: decrypt 734</span>`);
+                    this.log(`<span class="text-amber-400">用法: decrypt 734 或 decrypt truth</span>`);
                 }
                 break;
 

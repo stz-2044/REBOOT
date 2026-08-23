@@ -20,3 +20,8 @@ node_modules/
 dist/
 build/
 .cache/
+
+# Local Lore & Notes (Private reference only)
+REBOOT世界观.txt
+*世界观*.txt
+
