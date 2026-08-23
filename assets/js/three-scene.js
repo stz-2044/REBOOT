@@ -1,6 +1,6 @@
 /**
- * REBOOT ERA // THREE.JS 3D 量子晶脉与神经粒子天穹 (QUANTUM NEURAL SCENE)
- * 渲染地底晶脉巨树与全息粒子天穹，带有鼠标引力场与视差效果
+ * REBOOT ERA // THREE.JS 3D 量子晶脉与微光粒子天穹 (CINEMATIC STARFIELD SCENE)
+ * 渲染深邃极简星云尘埃，作为背景氛围底衬，衬托高清概念艺术图
  */
 
 class RebootQuantumScene {
@@ -13,9 +13,8 @@ class RebootQuantumScene {
         this.renderer = null;
         
         this.particles = null;
-        this.particleCount = 1200;
-        this.connections = null;
-        this.gridHelper = null;
+        this.particleCount = 800; // 适当收敛密度
+        this.gridMesh = null;
 
         this.mouseX = 0;
         this.mouseY = 0;
@@ -36,7 +35,7 @@ class RebootQuantumScene {
 
         // 1. Scene & Camera
         this.scene = new THREE.Scene();
-        this.scene.fog = new THREE.FogExp2(0x030407, 0.0018);
+        this.scene.fog = new THREE.FogExp2(0x060709, 0.0015);
 
         this.camera = new THREE.PerspectiveCamera(
             60,
@@ -52,7 +51,7 @@ class RebootQuantumScene {
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         this.container.appendChild(this.renderer.domElement);
 
-        // 3. Create Particle Field & Crystal Tree Nodes
+        // 3. Create Particle Field & Minimal Grid
         this.createNeuralParticles();
         this.createCyberGrid();
 
@@ -70,13 +69,12 @@ class RebootQuantumScene {
         const scales = new Float32Array(this.particleCount);
         const colors = new Float32Array(this.particleCount * 3);
 
-        const color1 = new THREE.Color(0x00f0ff); // Cyan
-        const color2 = new THREE.Color(0x005577); // Deep blue
-        const color3 = new THREE.Color(0xff1e42); // Sparse red anomaly
+        const color1 = new THREE.Color(0xffffff); // 纯白
+        const color2 = new THREE.Color(0x8a99a8); // 钛银灰
+        const color3 = new THREE.Color(0x475569); // 深灰
 
         for (let i = 0; i < this.particleCount; i++) {
             const i3 = i * 3;
-            // 空间分布：形成晶脉网络柱状与球体扩散
             const radius = 900 * Math.sqrt(Math.random());
             const theta = Math.random() * 2 * Math.PI;
             const y = (Math.random() - 0.5) * 1600;
@@ -85,10 +83,10 @@ class RebootQuantumScene {
             positions[i3 + 1] = y;
             positions[i3 + 2] = radius * Math.sin(theta) + (Math.random() - 0.5) * 400;
 
-            scales[i] = Math.random() * 4 + 1.5;
+            scales[i] = Math.random() * 3 + 1.2;
 
-            // 颜色梯度
-            const mixedColor = Math.random() > 0.08 ? color1.clone().lerp(color2, Math.random()) : color3;
+            // 优雅黑白灰微光渐变
+            const mixedColor = Math.random() > 0.4 ? color1.clone().lerp(color2, Math.random()) : color3;
             colors[i3] = mixedColor.r;
             colors[i3 + 1] = mixedColor.g;
             colors[i3 + 2] = mixedColor.b;
@@ -98,14 +96,14 @@ class RebootQuantumScene {
         geometry.setAttribute('scale', new THREE.BufferAttribute(scales, 1));
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-        // Canvas 纹理生成发光圆形粒子
+        // 柔和微光粒子
         const canvas = document.createElement('canvas');
         canvas.width = 32;
         canvas.height = 32;
         const ctx = canvas.getContext('2d');
         const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
         gradient.addColorStop(0, 'rgba(255,255,255,1)');
-        gradient.addColorStop(0.3, 'rgba(0,240,255,0.8)');
+        gradient.addColorStop(0.3, 'rgba(255,255,255,0.6)');
         gradient.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, 32, 32);
@@ -113,12 +111,13 @@ class RebootQuantumScene {
         const particleTexture = new THREE.CanvasTexture(canvas);
 
         const material = new THREE.PointsMaterial({
-            size: 8,
+            size: 6,
             map: particleTexture,
             transparent: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
-            vertexColors: true
+            vertexColors: true,
+            opacity: 0.65
         });
 
         this.particles = new THREE.Points(geometry, material);
@@ -126,12 +125,12 @@ class RebootQuantumScene {
     }
 
     createCyberGrid() {
-        const gridGeo = new THREE.PlaneGeometry(2400, 2400, 32, 32);
+        const gridGeo = new THREE.PlaneGeometry(2400, 2400, 24, 24);
         const gridMat = new THREE.MeshBasicMaterial({
-            color: 0x00f0ff,
+            color: 0xffffff,
             wireframe: true,
             transparent: true,
-            opacity: 0.04
+            opacity: 0.02
         });
         this.gridMesh = new THREE.Mesh(gridGeo, gridMat);
         this.gridMesh.rotation.x = Math.PI / 2;
@@ -140,8 +139,8 @@ class RebootQuantumScene {
     }
 
     onMouseMove(event) {
-        this.targetMouseX = (event.clientX - window.innerWidth / 2) * 0.4;
-        this.targetMouseY = (event.clientY - window.innerHeight / 2) * 0.4;
+        this.targetMouseX = (event.clientX - window.innerWidth / 2) * 0.3;
+        this.targetMouseY = (event.clientY - window.innerHeight / 2) * 0.3;
     }
 
     onWindowResize() {
@@ -156,12 +155,12 @@ class RebootQuantumScene {
         if (!this.particles) return;
 
         const colors = this.particles.geometry.attributes.color.array;
-        const alertColor = new THREE.Color(0xff1e42);
-        const normalColor = new THREE.Color(0x00f0ff);
+        const alertColor = new THREE.Color(0xe63946);
+        const normalColor = new THREE.Color(0xffffff);
 
         for (let i = 0; i < this.particleCount; i++) {
             const i3 = i * 3;
-            const targetColor = isAlert ? alertColor : (Math.random() > 0.1 ? normalColor : new THREE.Color(0x0088aa));
+            const targetColor = isAlert ? alertColor : (Math.random() > 0.3 ? normalColor : new THREE.Color(0x8a99a8));
             colors[i3] = targetColor.r;
             colors[i3 + 1] = targetColor.g;
             colors[i3 + 2] = targetColor.b;
@@ -169,33 +168,30 @@ class RebootQuantumScene {
         this.particles.geometry.attributes.color.needsUpdate = true;
 
         if (this.gridMesh) {
-            this.gridMesh.material.color.setHex(isAlert ? 0xff1e42 : 0x00f0ff);
-            this.gridMesh.material.opacity = isAlert ? 0.08 : 0.04;
+            this.gridMesh.material.color.setHex(isAlert ? 0xe63946 : 0xffffff);
+            this.gridMesh.material.opacity = isAlert ? 0.05 : 0.02;
         }
     }
 
     animate() {
         this.animationFrameId = requestAnimationFrame(this.animate.bind(this));
 
-        // 鼠标惯性插值
-        this.mouseX += (this.targetMouseX - this.mouseX) * 0.05;
-        this.mouseY += (this.targetMouseY - this.mouseY) * 0.05;
+        this.mouseX += (this.targetMouseX - this.mouseX) * 0.04;
+        this.mouseY += (this.targetMouseY - this.mouseY) * 0.04;
 
-        // 粒子旋转与波动
         if (this.particles) {
-            this.particles.rotation.y += this.isRedAlert ? 0.0025 : 0.0008;
-            this.particles.rotation.x = this.mouseY * 0.0003;
-            this.particles.rotation.z = this.mouseX * 0.0002;
+            this.particles.rotation.y += this.isRedAlert ? 0.0015 : 0.0004;
+            this.particles.rotation.x = this.mouseY * 0.0002;
+            this.particles.rotation.z = this.mouseX * 0.00015;
         }
 
-        // 网格视差
         if (this.gridMesh) {
-            this.gridMesh.position.x = -this.mouseX * 0.2;
-            this.gridMesh.position.z = -this.mouseY * 0.2;
+            this.gridMesh.position.x = -this.mouseX * 0.15;
+            this.gridMesh.position.z = -this.mouseY * 0.15;
         }
 
-        this.camera.position.x += (this.mouseX - this.camera.position.x) * 0.03;
-        this.camera.position.y += (-this.mouseY - this.camera.position.y) * 0.03;
+        this.camera.position.x += (this.mouseX - this.camera.position.x) * 0.02;
+        this.camera.position.y += (-this.mouseY - this.camera.position.y) * 0.02;
         this.camera.lookAt(this.scene.position);
 
         this.renderer.render(this.scene, this.camera);

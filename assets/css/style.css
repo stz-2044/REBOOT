@@ -1,43 +1,38 @@
 /* ==========================================================================
-   REBOOT ERA // 核心样式引擎 (ARCHIVE STYLING ENGINE)
-   Theme: Speculative Bio-Cybernetic Neo-Brutalism
+   REBOOT ERA // 电影级极简档案终端视觉引擎 (CINEMATIC IMAGE-LED SPECULATIVE UI)
+   Design System: Deep Cinematic Monochrome + High-Impact Concept Art
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,700;1,400&family=Noto+Serif+SC:wght@400;600;900&family=Orbitron:wght@500;700;900&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,400&family=Noto+Serif+SC:wght@300;400;600;900&family=Orbitron:wght@500;700;900&family=Syne:wght@600;700;800&display=swap');
 
 :root {
-    --bg-void: #030407;
-    --bg-surface: rgba(8, 12, 18, 0.75);
-    --bg-elevated: rgba(13, 20, 30, 0.85);
-    --border-subtle: rgba(0, 240, 255, 0.15);
-    --border-accent: rgba(0, 240, 255, 0.4);
-    --border-danger: rgba(255, 30, 66, 0.4);
+    /* 深邃极简电影级色板 - 摒弃杂乱霓虹，让概念艺术原图成为绝对视觉主角 */
+    --bg-void: #060709;
+    --bg-surface: rgba(12, 14, 18, 0.7);
+    --bg-elevated: rgba(18, 22, 28, 0.85);
     
-    --cyan-core: #00f0ff;
-    --cyan-glow: rgba(0, 240, 255, 0.35);
-    --cyan-dim: #008b99;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-accent: rgba(255, 255, 255, 0.25);
+    --border-focus: rgba(255, 255, 255, 0.6);
     
-    --crimson-core: #ff1e42;
-    --crimson-glow: rgba(255, 30, 66, 0.4);
-    --amber-core: #ffb703;
-    --matrix-green: #00ff66;
+    --accent-core: #f0f4f8;       /* 钛冷白 */
+    --accent-dim: #8a99a8;        /* 灰度钛银 */
+    --accent-alert: #e63946;      /* 极克制的警报暗红 */
     
-    --text-primary: #e6edf3;
-    --text-muted: #8b949e;
-    --text-dim: #484f58;
+    --text-primary: #f5f7fa;
+    --text-muted: #9aa5b1;
+    --text-dim: #525f6e;
 
     --font-display: 'Orbitron', 'Syne', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
     --font-serif: 'Noto Serif SC', 'Cinzel', serif;
 }
 
-/* 警报模式覆盖变量 */
+/* 警报模式 (极度克制) */
 body.alert-mode {
-    --cyan-core: #ff1e42;
-    --cyan-glow: rgba(255, 30, 66, 0.5);
-    --cyan-dim: #99001a;
-    --border-subtle: rgba(255, 30, 66, 0.25);
-    --border-accent: rgba(255, 30, 66, 0.6);
+    --border-subtle: rgba(230, 57, 70, 0.2);
+    --border-accent: rgba(230, 57, 70, 0.5);
+    --accent-core: #ff4d5a;
 }
 
 /* 基础重置 */
@@ -60,35 +55,32 @@ body {
     min-height: 100vh;
     cursor: default;
     position: relative;
-    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
+    selection-background-color: #fff;
 }
 
-/* 选中文本样式 */
 ::selection {
-    background: var(--cyan-core);
-    color: #000;
-    text-shadow: none;
+    background: #ffffff;
+    color: #000000;
 }
 
-/* 自定义滚动条 */
+/* 自定义纤细滚动条 */
 ::-webkit-scrollbar {
-    width: 5px;
+    width: 4px;
 }
 ::-webkit-scrollbar-track {
-    background: #020305;
+    background: #060709;
 }
 ::-webkit-scrollbar-thumb {
-    background: var(--cyan-dim);
+    background: #252b36;
     border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--cyan-core);
-    box-shadow: 0 0 10px var(--cyan-core);
+    background: #475569;
 }
 
 /* ==========================================================================
-   全息噪点、扫描线与 CRT 氛围层
+   背景层：Three.js 微光粒子天穹与极淡噪点
    ========================================================================== */
 #webgl-canvas-container {
     position: fixed;
@@ -98,6 +90,7 @@ body {
     height: 100vh;
     pointer-events: none;
     z-index: 0;
+    opacity: 0.6; /* 降低背景粒子干扰，突出图片 */
 }
 
 .crt-scanlines {
@@ -108,17 +101,12 @@ body {
     height: 100%;
     background: linear-gradient(
         rgba(18, 16, 16, 0) 50%, 
-        rgba(0, 0, 0, 0.25) 50%
-    ), linear-gradient(
-        90deg,
-        rgba(255, 0, 0, 0.03),
-        rgba(0, 255, 0, 0.01),
-        rgba(0, 0, 255, 0.03)
+        rgba(0, 0, 0, 0.15) 50%
     );
-    background-size: 100% 3px, 6px 100%;
+    background-size: 100% 4px;
     pointer-events: none;
     z-index: 900;
-    opacity: 0.75;
+    opacity: 0.4;
 }
 
 .noise-overlay {
@@ -129,26 +117,26 @@ body {
     height: 100vh;
     pointer-events: none;
     z-index: 899;
-    opacity: 0.035;
+    opacity: 0.025;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
 /* ==========================================================================
-   自定义磁力光标
+   自定义磁力极简光标
    ========================================================================== */
 .custom-cursor {
     position: fixed;
     top: 0;
     left: 0;
-    width: 24px;
-    height: 24px;
-    border: 1.5px solid var(--cyan-core);
+    width: 20px;
+    height: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 50%;
     pointer-events: none;
     transform: translate(-50%, -50%);
     transition: transform 0.08s ease-out, width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease;
     z-index: 9999;
-    mix-blend-mode: exclusion;
+    mix-blend-mode: difference;
 }
 
 .custom-cursor-dot {
@@ -157,24 +145,23 @@ body {
     left: 0;
     width: 4px;
     height: 4px;
-    background-color: var(--cyan-core);
+    background-color: #ffffff;
     border-radius: 50%;
     pointer-events: none;
     transform: translate(-50%, -50%);
     z-index: 10000;
-    transition: background-color 0.2s;
 }
 
 .cursor-hover {
-    width: 48px;
-    height: 48px;
-    background: rgba(0, 240, 255, 0.15);
-    border-color: #fff;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #ffffff;
 }
 
 .cursor-danger {
-    border-color: var(--crimson-core);
-    background: rgba(255, 30, 66, 0.2);
+    border-color: var(--accent-alert);
+    background: rgba(230, 57, 70, 0.15);
 }
 
 @media (pointer: coarse) {
@@ -184,38 +171,21 @@ body {
 }
 
 /* ==========================================================================
-   排印系统与科幻装饰
+   容器与卡片质感 (极简冷峻)
    ========================================================================== */
-.font-display { font-family: var(--font-display); }
-.font-mono { font-family: var(--font-mono); }
-.font-serif { font-family: var(--font-serif); }
-
-.glow-cyan {
-    text-shadow: 0 0 10px var(--cyan-glow), 0 0 25px rgba(0, 240, 255, 0.2);
-}
-
-.glow-crimson {
-    text-shadow: 0 0 10px var(--crimson-glow), 0 0 25px rgba(255, 30, 66, 0.3);
-}
-
-.glow-amber {
-    text-shadow: 0 0 10px rgba(255, 183, 3, 0.4);
-}
-
-/* 科技角标容器 */
 .hud-box {
     position: relative;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
     transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hud-box::before, .hud-box::after {
     content: '';
     position: absolute;
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     pointer-events: none;
     transition: all 0.3s ease;
 }
@@ -223,38 +193,25 @@ body {
 .hud-box::before {
     top: -1px;
     left: -1px;
-    border-top: 2px solid var(--cyan-core);
-    border-left: 2px solid var(--cyan-core);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .hud-box::after {
     bottom: -1px;
     right: -1px;
-    border-bottom: 2px solid var(--cyan-core);
-    border-right: 2px solid var(--cyan-core);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .hud-box:hover {
     border-color: var(--border-accent);
-    box-shadow: 0 10px 30px -10px rgba(0, 240, 255, 0.15);
 }
 
 .hud-box:hover::before, .hud-box:hover::after {
-    width: 14px;
-    height: 14px;
-}
-
-.hud-box-danger::before {
-    border-top-color: var(--crimson-core);
-    border-left-color: var(--crimson-core);
-}
-.hud-box-danger::after {
-    border-bottom-color: var(--crimson-core);
-    border-right-color: var(--crimson-core);
-}
-.hud-box-danger:hover {
-    border-color: var(--crimson-core);
-    box-shadow: 0 10px 30px -10px rgba(255, 30, 66, 0.2);
+    width: 12px;
+    height: 12px;
+    border-color: #ffffff;
 }
 
 /* 按钮微交互 */
@@ -266,53 +223,89 @@ body {
     padding: 0.6rem 1.4rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--cyan-core);
-    background: rgba(0, 240, 255, 0.05);
-    border: 1px solid var(--border-accent);
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
     transition: all 0.25s ease;
     cursor: pointer;
-    overflow: hidden;
-}
-
-.btn-cyber::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.25), transparent);
-    transition: 0.5s;
 }
 
 .btn-cyber:hover {
-    background: var(--cyan-core);
-    color: #000;
-    box-shadow: 0 0 20px var(--cyan-glow);
-}
-
-.btn-cyber:hover::before {
-    left: 100%;
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
 }
 
 .btn-cyber-danger {
-    color: var(--crimson-core);
-    border-color: var(--border-danger);
-    background: rgba(255, 30, 66, 0.05);
+    color: #ff6b6b;
+    border-color: rgba(230, 57, 70, 0.3);
+    background: rgba(230, 57, 70, 0.04);
 }
 
 .btn-cyber-danger:hover {
-    background: var(--crimson-core);
-    color: #fff;
-    box-shadow: 0 0 20px var(--crimson-glow);
+    background: var(--accent-alert);
+    color: #ffffff;
+    border-color: var(--accent-alert);
+    box-shadow: 0 0 20px rgba(230, 57, 70, 0.3);
 }
 
 /* ==========================================================================
-   Glitch 特效
+   图片增强系统 (Image-First Cinematic Presentation)
+   ========================================================================== */
+.art-frame {
+    position: relative;
+    overflow: hidden;
+    background: #020305;
+    border: 1px solid var(--border-subtle);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.art-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* 去除过度压抑的滤镜，保证原画的高清细腻与饱满通透 */
+    filter: brightness(0.95) contrast(1.05);
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s;
+}
+
+.art-frame:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8);
+}
+
+.art-frame:hover img {
+    transform: scale(1.04);
+    filter: brightness(1.05) contrast(1.08);
+}
+
+.art-frame .art-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 1.25rem;
+    background: linear-gradient(to top, rgba(3, 4, 7, 0.95) 0%, rgba(3, 4, 7, 0.4) 60%, transparent 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+/* 3D Tilt */
+.tilt-card {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   Glitch 特效 (克制高级)
    ========================================================================== */
 .glitch-text {
     position: relative;
@@ -327,91 +320,30 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .glitch-text::before {
-    left: -2px;
-    text-shadow: 2px 0 var(--crimson-core);
-    animation: glitch-anim-1 2.5s infinite linear alternate-reverse;
+    left: -1px;
+    text-shadow: 1px 0 rgba(255, 255, 255, 0.4);
+    animation: glitch-anim-1 3s infinite linear alternate-reverse;
 }
 
 .glitch-text::after {
-    left: 2px;
-    text-shadow: -2px 0 var(--cyan-core);
-    animation: glitch-anim-2 3.5s infinite linear alternate-reverse;
+    left: 1px;
+    text-shadow: -1px 0 rgba(230, 57, 70, 0.5);
+    animation: glitch-anim-2 4s infinite linear alternate-reverse;
 }
 
 @keyframes glitch-anim-1 {
     0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
-    15% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 1px); }
-    35% { clip-path: inset(70% 0 10% 0); transform: translate(2px, -1px); }
-    60% { clip-path: inset(10% 0 80% 0); transform: translate(-1px, 2px); }
-    85% { clip-path: inset(50% 0 30% 0); transform: translate(1px, -2px); }
+    20% { clip-path: inset(20% 0 60% 0); transform: translate(-1px, 1px); }
+    60% { clip-path: inset(70% 0 10% 0); transform: translate(1px, -1px); }
 }
 
 @keyframes glitch-anim-2 {
     0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
-    20% { clip-path: inset(60% 0 20% 0); transform: translate(2px, -1px); }
-    40% { clip-path: inset(30% 0 50% 0); transform: translate(-2px, 2px); }
-    70% { clip-path: inset(80% 0 10% 0); transform: translate(1px, -1px); }
-    90% { clip-path: inset(10% 0 70% 0); transform: translate(-1px, 1px); }
-}
-
-/* ==========================================================================
-   3D Tilt 与画廊卡片
-   ========================================================================== */
-.tilt-card {
-    transform-style: preserve-3d;
-    perspective: 1000px;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
-}
-
-.tilt-inner {
-    transform: translateZ(30px);
-    transition: transform 0.2s;
-}
-
-.gallery-card {
-    position: relative;
-    overflow: hidden;
-    background: #000;
-    border: 1px solid var(--border-subtle);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.gallery-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s;
-    filter: saturate(0.65) contrast(1.1) brightness(0.85);
-}
-
-.gallery-card:hover {
-    border-color: var(--cyan-core);
-    box-shadow: 0 12px 35px -10px rgba(0, 240, 255, 0.25);
-}
-
-.gallery-card:hover img {
-    transform: scale(1.08);
-    filter: saturate(1.2) contrast(1.1) brightness(1);
-}
-
-.gallery-card .card-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 1.5rem;
-    opacity: 0.9;
-    transition: opacity 0.3s;
-}
-
-.gallery-card:hover .card-overlay {
-    opacity: 1;
+    30% { clip-path: inset(60% 0 20% 0); transform: translate(1px, -1px); }
+    70% { clip-path: inset(30% 0 50% 0); transform: translate(-1px, 1px); }
 }
 
 /* ==========================================================================
@@ -420,7 +352,7 @@ body {
 #flashback-overlay {
     position: fixed;
     inset: 0;
-    background: #fff;
+    background: #ffffff;
     z-index: 10000;
     pointer-events: none;
     opacity: 0;
@@ -429,16 +361,15 @@ body {
 }
 
 .flashback-active {
-    animation: flashback-pulse 2s ease-in-out forwards;
+    animation: flashback-pulse 1.8s ease-in-out forwards;
 }
 
 @keyframes flashback-pulse {
     0% { opacity: 0; }
-    10% { opacity: 0.9; }
-    20% { opacity: 0.3; }
-    35% { opacity: 0.95; }
-    60% { opacity: 0.2; }
-    80% { opacity: 0.8; }
+    15% { opacity: 0.9; }
+    30% { opacity: 0.2; }
+    50% { opacity: 0.95; }
+    70% { opacity: 0.3; }
     100% { opacity: 0; }
 }
 
@@ -449,8 +380,8 @@ body {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 4, 8, 0.85);
-    backdrop-filter: blur(16px);
+    background: rgba(4, 5, 8, 0.88);
+    backdrop-filter: blur(20px);
     z-index: 8000;
     align-items: center;
     justify-content: center;
@@ -464,19 +395,18 @@ body {
 .cli-window {
     width: 100%;
     max-width: 860px;
-    height: 540px;
-    background: rgba(5, 8, 12, 0.95);
-    border: 1px solid var(--cyan-core);
-    box-shadow: 0 0 40px rgba(0, 240, 255, 0.2), inset 0 0 20px rgba(0, 240, 255, 0.05);
+    height: 520px;
+    background: rgba(8, 10, 14, 0.96);
+    border: 1px solid var(--border-accent);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
     display: flex;
     flex-direction: column;
-    position: relative;
 }
 
 .cli-header {
-    background: rgba(0, 240, 255, 0.1);
-    border-bottom: 1px solid var(--cyan-dim);
-    padding: 0.6rem 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.75rem 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -485,18 +415,18 @@ body {
 .cli-body {
     flex: 1;
     overflow-y: auto;
-    padding: 1rem;
+    padding: 1.25rem;
     font-family: var(--font-mono);
     font-size: 0.85rem;
-    line-height: 1.6;
-    color: #a8d5e5;
+    line-height: 1.7;
+    color: #cbd5e1;
 }
 
 .cli-input-row {
     display: flex;
     align-items: center;
-    padding: 0.75rem 1rem;
-    background: rgba(0, 0, 0, 0.8);
+    padding: 0.85rem 1.25rem;
+    background: rgba(0, 0, 0, 0.6);
     border-top: 1px solid var(--border-subtle);
 }
 
@@ -505,10 +435,10 @@ body {
     background: transparent;
     border: none;
     outline: none;
-    color: var(--cyan-core);
+    color: #ffffff;
     font-family: var(--font-mono);
     font-size: 0.9rem;
-    margin-left: 0.5rem;
+    margin-left: 0.6rem;
 }
 
 /* ==========================================================================
@@ -518,8 +448,8 @@ body {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(1, 2, 4, 0.96);
-    backdrop-filter: blur(20px);
+    background: rgba(3, 4, 6, 0.98);
+    backdrop-filter: blur(24px);
     z-index: 9000;
     padding: 2rem;
     align-items: center;
@@ -530,9 +460,7 @@ body {
     display: flex;
 }
 
-/* ==========================================================================
-   磁带播放器与 HUD 侧边栏
-   ========================================================================== */
+/* 磁带控制器 */
 .tape-controller {
     position: fixed;
     bottom: 2rem;
@@ -544,15 +472,16 @@ body {
     display: flex;
     align-items: flex-end;
     gap: 2px;
-    height: 16px;
+    height: 14px;
 }
 
 .audio-waveform span {
-    width: 3px;
-    background: var(--cyan-core);
+    width: 2px;
+    background: #ffffff;
     border-radius: 1px;
     transition: height 0.15s ease;
     height: 3px;
+    opacity: 0.7;
 }
 
 .audio-waveform.playing span {
@@ -565,45 +494,28 @@ body {
 .audio-waveform.playing span:nth-child(5) { animation-delay: 0.3s; }
 
 @keyframes wave-bounce {
-    0%, 100% { height: 4px; }
-    50% { height: 16px; }
+    0%, 100% { height: 3px; }
+    50% { height: 14px; }
 }
 
-/* 雷达脉冲与状态呼吸灯 */
 .pulse-dot {
     position: relative;
-    width: 8px;
-    height: 8px;
-    background: var(--cyan-core);
+    width: 6px;
+    height: 6px;
+    background: #ffffff;
     border-radius: 50%;
 }
 
 .pulse-dot::after {
     content: '';
     position: absolute;
-    inset: -4px;
-    border: 1px solid var(--cyan-core);
+    inset: -3px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 50%;
-    animation: pulse-ring 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
-}
-
-.pulse-dot-danger {
-    background: var(--crimson-core);
-}
-.pulse-dot-danger::after {
-    border-color: var(--crimson-core);
+    animation: pulse-ring 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 
 @keyframes pulse-ring {
     0% { transform: scale(0.6); opacity: 1; }
     100% { transform: scale(2.4); opacity: 0; }
-}
-
-/* 响应式调整 */
-@media (max-width: 768px) {
-    .tape-controller {
-        bottom: 1rem;
-        left: 1rem;
-        right: 1rem;
-    }
 }

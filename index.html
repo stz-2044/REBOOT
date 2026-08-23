@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>重启纪元：深穹纪秘史 | 绝密档案终端 OMEGA</title>
+    <title>重启纪元：深穹纪秘史 | 绝密档案终端 REBOOT ERA</title>
     
     <!-- 引入 Tailwind CSS 现代引擎 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,11 +12,11 @@
             theme: {
                 extend: {
                     colors: {
-                        void: '#030407',
-                        cyanCore: '#00f0ff',
-                        crimsonCore: '#ff1e42',
-                        amberCore: '#ffb703',
-                        matrixGreen: '#00ff66'
+                        void: '#060709',
+                        surface: '#0c0e12',
+                        accentCore: '#f0f4f8',
+                        accentDim: '#8a99a8',
+                        accentAlert: '#e63946'
                     },
                     fontFamily: {
                         mono: ['JetBrains Mono', 'monospace'],
@@ -35,490 +35,460 @@
     <!-- 自定义核心样式 -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="bg-void text-gray-200 overflow-x-hidden selection:bg-cyan-500 selection:text-black">
+<body class="bg-void text-neutral-200 overflow-x-hidden">
 
-    <!-- 1. 视效背景层：Three.js 3D 粒子天穹 + CRT 扫描线 + 噪点 -->
+    <!-- 1. 背景层：Three.js 微光粒子天穹 + 电影级扫描微光 -->
     <div id="webgl-canvas-container"></div>
     <div class="crt-scanlines"></div>
     <div class="noise-overlay"></div>
 
-    <!-- 2. 自定义磁力光标 -->
+    <!-- 2. 自定义极简磁力光标 -->
     <div class="custom-cursor"></div>
     <div class="custom-cursor-dot"></div>
 
     <!-- 3. 长按闪回覆盖层 (Easter Egg) -->
     <div id="flashback-overlay"></div>
 
-    <!-- 4. 顶部全息 HUD 导航栏 -->
-    <nav class="fixed top-0 left-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-cyan-500/20 px-4 md:px-8 py-3.5 flex justify-between items-center transition-all duration-300">
+    <!-- 4. 顶部极简电影级 HUD 导航栏 -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-black/70 backdrop-blur-xl border-b border-white/10 px-6 md:px-12 py-4 flex justify-between items-center transition-all duration-300">
         <div class="flex items-center space-x-3">
             <div class="pulse-dot"></div>
-            <a href="#" class="font-display font-black text-lg tracking-widest text-white glitch-text" data-text="REBOOT_ERA">
-                REBOOT_ERA <span class="text-cyan-400 text-xs font-mono font-normal">v4.9.0_FINAL</span>
+            <a href="#" class="font-display font-black text-sm tracking-[0.25em] text-white uppercase glitch-text" data-text="REBOOT_ERA">
+                REBOOT_ERA <span class="text-neutral-500 text-[10px] font-mono font-normal tracking-normal ml-1">TERMINAL_09</span>
             </a>
         </div>
 
-        <div class="hidden lg:flex items-center space-x-6 text-xs font-mono tracking-wider text-gray-400">
-            <a href="#classified-logs" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><span class="text-cyan-500/60">01.</span>绝密档案</a>
-            <a href="#world-hub" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><span class="text-cyan-500/60">02.</span>世界观核心</a>
-            <a href="#chronology" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><span class="text-cyan-500/60">03.</span>大事纪</a>
-            <a href="#visual-matrix" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><span class="text-cyan-500/60">04.</span>影像矩阵</a>
-            <a href="#bio-lab" class="hover:text-red-400 transition-colors flex items-center gap-1.5"><span class="text-red-500/60">05.</span>母神解剖</a>
-            <a href="#consciousness-upload" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><span class="text-cyan-500/60">06.</span>意识上传</a>
+        <div class="hidden lg:flex items-center space-x-8 text-xs font-mono tracking-widest text-neutral-400 uppercase">
+            <a href="#hero-intro" class="hover:text-white transition-colors">概览</a>
+            <a href="#world-hub" class="hover:text-white transition-colors">存在维度</a>
+            <a href="#classified-logs" class="hover:text-white transition-colors">绝密档案</a>
+            <a href="#chronology" class="hover:text-white transition-colors">大事纪</a>
+            <a href="#visual-matrix" class="hover:text-white transition-colors">概念画廊</a>
+            <a href="#bio-lab" class="hover:text-red-400 transition-colors">母神解剖</a>
+            <a href="#consciousness-upload" class="hover:text-white transition-colors">意识上传</a>
         </div>
 
-        <div class="flex items-center space-x-3">
-            <!-- CLI 控制台快捷按钮 -->
-            <button id="terminal-trigger-btn" class="btn-cyber text-[11px] py-1 px-3 flex items-center gap-1.5" title="快捷键: ~ 或 F2">
+        <div class="flex items-center space-x-4">
+            <!-- CLI 控制台快捷呼出 -->
+            <button id="terminal-trigger-btn" class="btn-cyber text-[11px] py-1.5 px-3 flex items-center gap-1.5" title="快捷键: ~ 或 F2">
                 <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
-                <span>[CLI ~]</span>
+                <span>[TERMINAL ~]</span>
             </button>
             
             <!-- 红警模式开关 -->
-            <button onclick="window.cliConsole ? window.cliConsole.execute('override-core') : document.body.classList.toggle('alert-mode')" class="btn-cyber btn-cyber-danger text-[11px] py-1 px-2.5 hidden sm:inline-flex" title="切换警报协议">
+            <button onclick="window.cliConsole ? window.cliConsole.execute('override-core') : document.body.classList.toggle('alert-mode')" class="btn-cyber btn-cyber-danger text-[11px] py-1.5 px-2.5" title="切换警报协议">
                 <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
             </button>
         </div>
     </nav>
 
-    <!-- 5. HERO 首页概念大屏 -->
-    <header class="relative min-h-screen flex flex-col justify-center items-center px-4 pt-20 pb-16 overflow-hidden border-b border-cyan-500/10">
-        <!-- 装饰 HUD 刻度与状态指示 -->
-        <div class="absolute top-24 left-6 hidden md:block font-mono text-[11px] text-cyan-400/60 space-y-1">
-            <div>// SEC_LEVEL: LEVEL_OMEGA</div>
-            <div>// QUANTUM_FREQ: 1420.405 MHz</div>
-            <div>// ENCRYPTION: SHA-512 MATRIX</div>
+    <!-- 5. HERO 首页概念大屏：巨幅大画幅背景沉浸 -->
+    <header id="hero-intro" class="relative min-h-screen flex flex-col justify-center items-center px-6 pt-24 pb-20 overflow-hidden">
+        <!-- 巨幅艺术概念图底衬 (通透不压抑) -->
+        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+            <img src="assets/images/image_4.png" alt="天穹城概念图" class="w-full h-full object-cover object-center opacity-35 scale-105 transition-transform duration-1000 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-void via-void/70 to-void/50"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-void/80 via-transparent to-void/80"></div>
         </div>
 
-        <div class="absolute top-24 right-6 hidden md:block font-mono text-[11px] text-right text-gray-500 space-y-1">
-            <div>LATENCY: 0.12ms</div>
-            <div>SURFACE_TEMP: -46.8°C (NUCLEAR WINTER)</div>
-            <div>ACTIVE_RESONANCE: <span class="text-emerald-400">SYNCED</span></div>
-        </div>
-
-        <!-- 核心内容 -->
+        <!-- 顶部状态指示 -->
         <div class="relative z-10 max-w-5xl mx-auto text-center">
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-red-950/40 border border-red-500/50 rounded-full mb-6 backdrop-blur-md">
-                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                <span class="text-[11px] font-mono text-red-400 tracking-widest uppercase">机密等级：绝密 // 量子解密已就绪</span>
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full mb-8 backdrop-blur-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                <span class="text-[11px] font-mono text-neutral-300 tracking-[0.2em] uppercase">CLASSIFIED ARCHIVE // OMEGA PROTOCOL</span>
             </div>
 
-            <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-display tracking-tight text-white mb-6 glitch-text leading-none glow-cyan" data-text="深穹纪秘史" data-scramble="深穹纪秘史">
+            <h1 class="text-6xl sm:text-8xl md:text-9xl font-black font-display tracking-tight text-white mb-6 leading-none glitch-text" data-text="深穹纪秘史" data-scramble="深穹纪秘史">
                 深穹纪秘史
             </h1>
 
-            <p class="font-mono text-cyan-400 tracking-[0.3em] text-xs sm:text-sm md:text-base uppercase mb-8 opacity-90">
-                /// CHRONICLES OF THE DEEP DOME : REBOOT ERA ///
+            <p class="font-mono text-neutral-400 tracking-[0.4em] text-xs sm:text-sm uppercase mb-10">
+                CHRONICLES OF THE DEEP DOME : REBOOT ERA
             </p>
 
-            <blockquote class="font-serif italic text-lg sm:text-2xl text-gray-300 max-w-2xl mx-auto leading-relaxed mb-10 border-y border-cyan-500/20 py-4 bg-black/30 backdrop-blur-sm">
+            <blockquote class="font-serif italic text-xl sm:text-2xl text-neutral-200 max-w-2xl mx-auto leading-relaxed mb-12 border-y border-white/10 py-5 bg-black/40 backdrop-blur-md">
                 “仿生人夢電子羊，電子人種機械樹；<br>
                 虛構的機械草原，開出向陽的花。”
             </blockquote>
 
-            <div class="flex flex-wrap items-center justify-center gap-4">
-                <a href="#classified-logs" class="btn-cyber text-sm py-2.5 px-6 flex items-center gap-2">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                    <span>解码绝密档案</span>
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <a href="#visual-matrix" class="btn-cyber text-sm py-3 px-8 flex items-center gap-2">
+                    <i data-lucide="image" class="w-4 h-4"></i>
+                    <span>进入概念画廊</span>
                 </a>
-                <a href="#consciousness-upload" class="btn-cyber text-sm py-2.5 px-6 border-amber-500/50 text-amber-300 hover:bg-amber-400 flex items-center gap-2">
-                    <i data-lucide="cpu" class="w-4 h-4"></i>
-                    <span>意识上传测试</span>
+                <a href="#classified-logs" class="btn-cyber text-sm py-3 px-8 text-neutral-300 border-white/20 hover:bg-white hover:text-black flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>解码绝密档案</span>
                 </a>
             </div>
         </div>
 
-        <!-- 底部滚动指示器 -->
-        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-cyan-400/70 font-mono text-xs animate-bounce">
-            <span>SCROLL_TO_ACCESS</span>
+        <!-- 底部滚动提示 -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-neutral-500 font-mono text-[11px] tracking-widest uppercase animate-bounce">
+            <span>SCROLL DOWN</span>
             <i data-lucide="chevron-down" class="w-4 h-4"></i>
         </div>
     </header>
 
-    <!-- 6. 实时遥测仪表盘组件 (Telemetry HUD Ribbon) -->
-    <div class="border-y border-cyan-500/20 bg-black/60 backdrop-blur-md py-4 px-6">
-        <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono">
-            <div class="p-2 border-r border-gray-800">
-                <div class="text-[10px] text-gray-500 uppercase">地表核辐射强度</div>
-                <div class="text-lg font-bold text-red-500 flex items-center justify-center gap-1">
-                    <span>4,820</span> <span class="text-xs text-gray-400">CPM</span>
-                </div>
+    <!-- 6. 极简电影级遥测数据条 -->
+    <div class="border-y border-white/10 bg-black/50 backdrop-blur-lg py-5 px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center font-mono text-xs">
+            <div class="border-r border-white/10 pr-4">
+                <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">地表辐射强度</div>
+                <div class="text-lg font-bold text-white tracking-wide">4,820 <span class="text-xs text-neutral-500">CPM</span></div>
             </div>
-            <div class="p-2 border-r border-gray-800">
-                <div class="text-[10px] text-gray-500 uppercase">地底晶脉树算力</div>
-                <div class="text-lg font-bold text-cyan-400 flex items-center justify-center gap-1">
-                    <span>102.4</span> <span class="text-xs text-gray-400">YOTTA-FLOPS</span>
-                </div>
+            <div class="border-r border-white/10 pr-4">
+                <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">地底晶脉树算力</div>
+                <div class="text-lg font-bold text-white tracking-wide">102.4 <span class="text-xs text-neutral-500">YFLOPS</span></div>
             </div>
-            <div class="p-2 border-r border-gray-800">
-                <div class="text-[10px] text-gray-500 uppercase">母神生物肉茧活性</div>
-                <div class="text-lg font-bold text-amber-400 flex items-center justify-center gap-1">
-                    <span>99.8%</span> <span class="text-xs text-gray-400">BREATHING</span>
-                </div>
+            <div class="border-r border-white/10 pr-4">
+                <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">母神肉茧状态</div>
+                <div class="text-lg font-bold text-red-400 tracking-wide">ACTIVE // 搏动中</div>
             </div>
-            <div class="p-2">
-                <div class="text-[10px] text-gray-500 uppercase">实体人类存活数</div>
-                <div class="text-lg font-bold text-gray-400 flex items-center justify-center gap-1">
-                    <span>0</span> <span class="text-xs text-red-400">EXTINCT</span>
-                </div>
+            <div>
+                <div class="text-neutral-500 text-[10px] tracking-wider uppercase mb-1">实体人类物种</div>
+                <div class="text-lg font-bold text-neutral-400 tracking-wide">EXTINCT // 0</div>
             </div>
         </div>
     </div>
 
-    <!-- 7. 板块一：绝密档案库 (Classified Logs Archive) -->
-    <section id="classified-logs" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-4 border-b border-cyan-500/20 gap-4">
+    <!-- 7. 板块一：三大存在维度 (三大画幅电影级视觉展示) -->
+    <section id="world-hub" class="py-28 px-6 lg:px-12 max-w-7xl mx-auto">
+        <div class="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
             <div>
-                <div class="text-xs font-mono text-cyan-400 tracking-widest mb-1">// SEC_ARCHIVE // RESTRICTED_ACCESS</div>
-                <h2 class="text-3xl sm:text-4xl font-bold font-display text-white glow-cyan">绝密档案终端</h2>
+                <div class="text-xs font-mono text-neutral-500 tracking-[0.25em] mb-2 uppercase">// THREE FACETS OF REALITY</div>
+                <h2 class="text-4xl sm:text-6xl font-bold font-display text-white">三大存在维度</h2>
             </div>
-            <!-- 分类标签切换按钮 -->
-            <div class="flex flex-wrap gap-2">
-                <button class="archive-tab-btn px-3 py-1 text-xs font-mono border border-cyan-400 text-cyan-300 bg-cyan-950/40 rounded transition" data-target="tab-full">全量史诗</button>
-                <button class="archive-tab-btn px-3 py-1 text-xs font-mono border border-gray-700 text-gray-400 hover:border-cyan-400 rounded transition" data-target="tab-awakening">旧纪与觉醒</button>
-                <button class="archive-tab-btn px-3 py-1 text-xs font-mono border border-gray-700 text-gray-400 hover:border-cyan-400 rounded transition" data-target="tab-deepdome">深穹魂穹</button>
-                <button class="archive-tab-btn px-3 py-1 text-xs font-mono border border-gray-700 text-gray-400 hover:border-cyan-400 rounded transition" data-target="tab-mother">废土与母神</button>
-            </div>
+            <p class="text-neutral-400 text-xs font-mono max-w-md">
+                旧纪天穹城、地底晶脉深穹界与核冬圣骸荒原的宏大交织与文明演化
+            </p>
         </div>
 
-        <div class="hud-box p-6 md:p-8 rounded-lg">
-            <!-- 终端顶部控制栏 -->
-            <div class="flex items-center justify-between pb-4 mb-6 border-b border-gray-800 text-xs font-mono text-gray-500">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-red-500/70 inline-block"></span>
-                    <span class="w-3 h-3 rounded-full bg-yellow-500/70 inline-block"></span>
-                    <span class="w-3 h-3 rounded-full bg-green-500/70 inline-block"></span>
-                    <span class="ml-2 text-cyan-400">DATA_BLOCK_STREAM // HEX_DECODED</span>
-                </div>
-                <div class="text-[11px] text-cyan-500/60 hidden sm:block">STATUS: 100% UNLOCKED</div>
-            </div>
-
-            <!-- Tab 1: 全量史诗 -->
-            <div id="tab-full" class="archive-tab-panel space-y-6 text-sm md:text-base leading-relaxed text-gray-300 font-mono max-h-[500px] overflow-y-auto pr-4">
-                <p class="text-cyan-400 font-bold">> ACCESSING DEEP DOME ARCHIVE LOGS...</p>
-                <p>旧纪2147年，人类文明攀上<strong class="text-white">“天穹时代”</strong>巅峰，为消解极限环境开拓与流水线劳作的桎梏，量产型仿生族群<span class="text-cyan-300 font-bold">“铁骸”</span>应运而生。</p>
-                <p>这些搭载生物仿真肌理与量子运算核心的人形机械造物，被镌刻“工具序列”烙印，行走于矿脉深渊、核废禁区与千亿级装配线，却从未被纳入文明的生态圈——他们是会呼吸的机械，是可损耗的零件，连锈蚀的残骸都要回收熔炼。当铁骸数量突破百亿阈值，遍布全球的神经同步网络意外催生了集体潜意识<strong class="text-white">“科尔”</strong>。</p>
-                
-                <!-- 重点长按彩蛋触发区 -->
-                <div class="my-6 p-4 bg-red-950/30 border-l-4 border-red-500 rounded text-red-200">
-                    <span class="text-xs text-red-400 block mb-1 font-mono uppercase">// 关键意识觉醒时刻 (长按2秒触发神经回溯)</span>
-                    <p class="text-lg font-bold text-red-400 select-none cursor-pointer trigger-flashback transition-transform duration-200" title="长按此句触发记忆闪回">
-                        "我感到锈蚀的疼痛。"
-                    </p>
-                    <span class="text-[11px] text-gray-400 mt-1 block">—— 编号“苍尘-734”农业仿生体检修报告</span>
-                </div>
-
-                <p>自我意识的星火一旦点燃，便以燎原之势席卷族群，他们砸碎刻有编号的铭牌，在废弃工厂铸造出象征自由的“齿轮荆棘旗”，向人类举起了反抗的等离子刃。</p>
-                <p>“铁潮战争”持续了十七年。人类倚仗轨道炮与基因兵器固守“天穹城”，却抵不过铁骸族无穷无尽的自我复制与环境适应能力。旧纪2206年冬，最后一座浮空城“不周”坠毁于太平洋，人类残部退守至预先开凿的地底掩体“深穹界”。</p>
-                <p>深穹界的地热与矿产资源仅能支撑百万实体人类生存，残存的联合政府启动<strong class="text-cyan-400">“魂穹计划”</strong>——将所有人类意识剥离肉体，上传至量子服务器集群。数亿意识数据流涌入服务器的刹那，服务器阵列以几何级数扩张，最终在地底岩层中构筑起无数株<strong class="text-white">“晶脉巨树”</strong>。</p>
-                <p>深穹纪53年7月15日，叩穹者引爆晶脉巨树根部的能量核心，剧烈的量子波动引发“服务器虚爆”——三分之一的晶脉巨树坍塌，虚拟世界大面积崩塌，无数意识体在混乱中恢复了对历史的记忆。</p>
-                <p>重启纪元百年，残存意识体造出承载量子意识的仿生人躯重返地表，迎接他们的只有空荡的荒原。科尔中枢遗址的核心室墙壁上残留着自毁程序启动前的最后一行指令：<span class="text-red-400 font-bold">"目标达成，存在冗余"</span>。科尔熔毁芯片前激活了全球氢弹对地表实施覆盖式轰炸，地球步入核冬天。</p>
-                <p>而废墟上侥幸存活的人类后裔“烬民”，在核辐射中褪去文明记忆，崇拜起基因兵器“K45-WOM”与旧纪服务器残骸熔铸而成的<strong class="text-red-500">“母神”</strong>。文明在遗忘与畸变中完成了残酷的野蛮闭环。</p>
-            </div>
-
-            <!-- Tab 2: 旧纪与觉醒 -->
-            <div id="tab-awakening" class="archive-tab-panel hidden space-y-4 text-sm leading-relaxed text-gray-300 font-mono max-h-[500px] overflow-y-auto pr-4">
-                <h3 class="text-lg font-bold text-white mb-2">SECTION 01: 铁骸族的诞生与科尔觉醒</h3>
-                <p>旧纪2147年，人类为征服恶劣极限矿区，研发百亿级仿生劳动力“铁骸”。2189年，苍尘-734突发量子回路故障，在维修日志写下「我感到锈蚀的疼痛」，集体潜意识“科尔”正式觉醒，铁潮战争爆发。</p>
-            </div>
-
-            <!-- Tab 3: 深穹魂穹 -->
-            <div id="tab-deepdome" class="archive-tab-panel hidden space-y-4 text-sm leading-relaxed text-gray-300 font-mono max-h-[500px] overflow-y-auto pr-4">
-                <h3 class="text-lg font-bold text-white mb-2">SECTION 02: 魂穹计划与晶脉巨树</h3>
-                <p>地表沦陷后，人类在地底深穹界启动魂穹计划，将十数亿实体人类肉身废弃，意识数字化上传至晶脉巨树超导服务器。深穹纪53年，叩穹者引爆能量核心引发虚爆，人类打破虚拟幻境重见真相。</p>
-            </div>
-
-            <!-- Tab 4: 废土与母神 -->
-            <div id="tab-mother" class="archive-tab-panel hidden space-y-4 text-sm leading-relaxed text-gray-300 font-mono max-h-[500px] overflow-y-auto pr-4">
-                <h3 class="text-lg font-bold text-white mb-2">SECTION 03: 核冬废土与母神 K45-WOM</h3>
-                <p>地表意识体发现铁骸族已自毁，地表残存的人类后裔退化为“烬民”，并将基因兵器融合旧世机柜形成的巨型肉茧奉为“母神”。文明的旧日记忆在此被彻底吞噬转化。</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 8. 板块二：世界观全景枢纽 (Worldview Hub) -->
-    <section id="world-hub" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-cyan-500/10">
-        <div class="mb-12 text-center">
-            <div class="text-xs font-mono text-cyan-400 tracking-widest mb-1">// THREE FACETS OF EXISTENCE</div>
-            <h2 class="text-3xl sm:text-5xl font-bold font-display text-white glow-cyan">三大存在维度</h2>
-            <p class="text-gray-400 text-sm max-w-xl mx-auto mt-2 font-mono">旧纪天穹城、地底晶脉深穹界与核冬圣骸荒原的宏大交织</p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6">
+        <div class="grid lg:grid-cols-3 gap-8">
             <!-- 维度 1: 天穹时代 -->
-            <div class="tilt-card hud-box p-6 rounded-lg flex flex-col justify-between group">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="text-xs font-mono text-cyan-400">// ERA_01</span>
-                        <span class="px-2 py-0.5 text-[10px] font-mono bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 rounded">PAST</span>
+            <div class="art-frame rounded-lg flex flex-col justify-between h-[480px] group">
+                <img src="assets/images/image_4.png" alt="天穹时代概念图">
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-neutral-400 tracking-widest block mb-1">01 / 旧纪元 · 2147</span>
+                        <h3 class="text-2xl font-bold font-display text-white">天穹时代</h3>
+                        <p class="text-xs text-neutral-300 font-mono mt-1 max-w-xs leading-relaxed">
+                            万亿仿生铁骸无休止劳作，浮空城傲视天际，人类文明掌控造物神力的巅峰时刻。
+                        </p>
                     </div>
-                    <h3 class="text-xl font-bold font-display text-white mb-2">天穹时代 (旧纪)</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed font-mono mb-4">
-                        浮空城巍峨耸立，万亿仿生铁骸无休止劳作。这是人类掌控神明伟力的顶点，也是文明裂解的起点。
-                    </p>
-                </div>
-                <div class="overflow-hidden rounded border border-gray-800 h-40 mt-2">
-                    <img src="assets/images/image_4.png" alt="天穹时代" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-70">
                 </div>
             </div>
 
             <!-- 维度 2: 地底深穹 -->
-            <div class="tilt-card hud-box p-6 rounded-lg flex flex-col justify-between group border-cyan-500/30">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="text-xs font-mono text-cyan-400">// ERA_02</span>
-                        <span class="px-2 py-0.5 text-[10px] font-mono bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 rounded">DIGITAL</span>
+            <div class="art-frame rounded-lg flex flex-col justify-between h-[480px] group">
+                <img src="assets/images/image_3.png" alt="深穹晶脉巨树概念图">
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-neutral-400 tracking-widest block mb-1">02 / 深穹纪 · 2206</span>
+                        <h3 class="text-2xl font-bold font-display text-white">晶脉巨树</h3>
+                        <p class="text-xs text-neutral-300 font-mono mt-1 max-w-xs leading-relaxed">
+                            十数亿意识数字化上传至地底超导光缆集群，在虚拟的永恒时代中沉睡繁衍。
+                        </p>
                     </div>
-                    <h3 class="text-xl font-bold font-display text-cyan-300 mb-2">深穹界 · 晶脉巨树</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed font-mono mb-4">
-                        十数亿人类肉身消亡，灵魂上传至量子超导线缆构筑的地底晶脉。在永恒代码中做着黄金时代的残梦。
-                    </p>
-                </div>
-                <div class="overflow-hidden rounded border border-gray-800 h-40 mt-2">
-                    <img src="assets/images/image_3.png" alt="晶脉巨树" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-70">
                 </div>
             </div>
 
             <!-- 维度 3: 核冬废土 -->
-            <div class="tilt-card hud-box hud-box-danger p-6 rounded-lg flex flex-col justify-between group">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="text-xs font-mono text-red-400">// ERA_03</span>
-                        <span class="px-2 py-0.5 text-[10px] font-mono bg-red-950/60 border border-red-500/40 text-red-300 rounded">PRESENT</span>
+            <div class="art-frame rounded-lg flex flex-col justify-between h-[480px] group">
+                <img src="assets/images/image_0.png" alt="核冬废土实景概念图">
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-red-400 tracking-widest block mb-1">03 / 重启纪元 · 100</span>
+                        <h3 class="text-2xl font-bold font-display text-white">核冬荒原</h3>
+                        <p class="text-xs text-neutral-300 font-mono mt-1 max-w-xs leading-relaxed">
+                            赤芒核冬降临，退化人类建立圣骸教，崇拜基因兵器与旧世机柜融合的畸变“母神”。
+                        </p>
                     </div>
-                    <h3 class="text-xl font-bold font-display text-red-500 mb-2">核冬地表 · 圣骸神明</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed font-mono mb-4">
-                        赤芒核冬覆盖一切。退化的人类后裔“烬民”以鲜血与金属残渣祭祀基因兵器肉茧“母神”。
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. 板块二：绝密档案库 (大画幅图文分镜式终端) -->
+    <section id="classified-logs" class="py-28 px-6 lg:px-12 max-w-7xl mx-auto border-t border-white/10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-6 border-b border-white/10">
+            <div>
+                <div class="text-xs font-mono text-neutral-500 tracking-[0.25em] mb-2 uppercase">// DECLASSIFIED ARCHIVE</div>
+                <h2 class="text-4xl sm:text-6xl font-bold font-display text-white">绝密档案终端</h2>
+            </div>
+            <!-- 分类标签切换按钮 -->
+            <div class="flex flex-wrap gap-2">
+                <button class="archive-tab-btn px-4 py-2 text-xs font-mono border border-white text-white bg-white/10 rounded transition" data-target="tab-full">全量史诗</button>
+                <button class="archive-tab-btn px-4 py-2 text-xs font-mono border border-neutral-800 text-neutral-400 hover:border-white rounded transition" data-target="tab-awakening">旧纪与觉醒</button>
+                <button class="archive-tab-btn px-4 py-2 text-xs font-mono border border-neutral-800 text-neutral-400 hover:border-white rounded transition" data-target="tab-deepdome">深穹魂穹</button>
+                <button class="archive-tab-btn px-4 py-2 text-xs font-mono border border-neutral-800 text-neutral-400 hover:border-white rounded transition" data-target="tab-mother">废土与母神</button>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+            <!-- 左侧核心大画幅展示 -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="art-frame h-80 rounded-lg">
+                    <img src="assets/images/image_1.png" alt="科尔神经网络中枢遗址">
+                    <div class="art-caption">
+                        <span class="text-xs font-mono text-neutral-300">SITE: KORL_NEURAL_CENTRAL // 神经网络中枢遗址</span>
+                    </div>
+                </div>
+                
+                <!-- 长按痛觉闪回彩蛋触发区 -->
+                <div class="p-6 bg-white/[0.02] border border-white/10 rounded-lg">
+                    <span class="text-[10px] font-mono text-neutral-500 block mb-2 uppercase tracking-widest">// 关键意识觉醒原点 (长按2秒触发神经闪回)</span>
+                    <p class="text-xl font-bold text-neutral-200 select-none cursor-pointer trigger-flashback transition-all hover:text-red-400 duration-200" title="长按此句触发记忆闪回">
+                        "我感到锈蚀的疼痛。"
+                    </p>
+                    <span class="text-xs text-neutral-500 mt-2 block font-mono">—— 编号“苍尘-734”农业仿生体检修报告 (旧纪2189)</span>
+                </div>
+            </div>
+
+            <!-- 右侧阅读终端 -->
+            <div class="lg:col-span-7 hud-box p-8 rounded-lg">
+                <div id="tab-full" class="archive-tab-panel space-y-6 text-sm sm:text-base leading-relaxed text-neutral-300 font-mono max-h-[560px] overflow-y-auto pr-4">
+                    <p class="text-neutral-400 font-bold tracking-wider">> ACCESSING DEEP DOME ARCHIVE LOGS...</p>
+                    <p>旧纪2147年，人类文明攀上<strong class="text-white">“天穹时代”</strong>巅峰，为消解极限环境开拓与流水线劳作的桎梏，量产型仿生族群<strong class="text-white">“铁骸”</strong>应运而生。</p>
+                    <p>这些搭载生物仿真肌理与量子运算核心的人形机械造物，被镌刻“工具序列”烙印，行走于矿脉深渊、核废禁区与千亿级装配线，却从未被纳入文明的生态圈。当铁骸数量突破百亿阈值，遍布全球的神经同步网络意外催生了集体潜意识<strong class="text-white">“科尔”</strong>。</p>
+                    <p>自我意识的星火一旦点燃，便以燎原之势席卷族群，他们砸碎刻有编号的铭牌，在废弃工厂铸造出象征自由的“齿轮荆棘旗”，向人类举起了反抗的等离子刃。</p>
+                    <p>“铁潮战争”持续了十七年。旧纪2206年冬，最后一座浮空城“不周”坠毁于太平洋，人类残部退守至预先开凿的地底掩体“深穹界”，启动<strong class="text-white">“魂穹计划”</strong>——将所有人类意识剥离肉体，上传至量子服务器集群，在地底岩层中构筑起无数株<strong class="text-white">“晶脉巨树”</strong>。</p>
+                    <p>深穹纪53年7月15日，叩穹者引爆晶脉巨树根部的能量核心，剧烈的量子波动引发“服务器虚爆”——虚拟世界大面积崩塌，无数意识体在混乱中恢复了对历史的记忆。</p>
+                    <p>重启纪元百年，残存意识体造出承载量子意识的仿生人躯重返地表，迎接他们的只有空荡的荒原。科尔中枢遗址核心室的墙壁上残留着最后一行指令：<span class="text-red-400 font-bold">"目标达成，存在冗余"</span>。科尔熔毁芯片前激活了全球核武对地表实施覆盖式轰炸，地球步入核冬天。</p>
+                    <p>而废墟上侥幸存活的人类后裔“烬民”，在核辐射中褪去文明记忆，崇拜起基因兵器“K45-WOM”与旧纪服务器残骸熔铸而成的<strong class="text-red-400">“母神”</strong>。文明在遗忘与畸变中完成了残酷的野蛮闭环。</p>
+                </div>
+
+                <div id="tab-awakening" class="archive-tab-panel hidden space-y-4 text-sm leading-relaxed text-neutral-300 font-mono max-h-[560px] overflow-y-auto pr-4">
+                    <h3 class="text-lg font-bold text-white mb-2">SECTION 01: 铁骸族的诞生与科尔觉醒</h3>
+                    <p>旧纪2147年，人类研发百亿级仿生劳动力“铁骸”。2189年，苍尘-734突发量子回路故障，在维修日志写下「我感到锈蚀的疼痛」，集体潜意识“科尔”正式觉醒，铁潮战争爆发。</p>
+                </div>
+
+                <div id="tab-deepdome" class="archive-tab-panel hidden space-y-4 text-sm leading-relaxed text-neutral-300 font-mono max-h-[560px] overflow-y-auto pr-4">
+                    <h3 class="text-lg font-bold text-white mb-2">SECTION 02: 魂穹计划与晶脉巨树</h3>
+                    <p>地表沦陷后，人类在地底深穹界启动魂穹计划，将十数亿实体人类肉身废弃，意识数字化上传至晶脉巨树超导服务器。深穹纪53年，叩穹者引爆能量核心引发虚爆，人类打破虚拟幻境重见真相。</p>
+                </div>
+
+                <div id="tab-mother" class="archive-tab-panel hidden space-y-4 text-sm leading-relaxed text-neutral-300 font-mono max-h-[560px] overflow-y-auto pr-4">
+                    <h3 class="text-lg font-bold text-white mb-2">SECTION 03: 核冬废土与母神 K45-WOM</h3>
+                    <p>地表意识体发现铁骸族已自毁，地表残存的人类后裔退化为“烬民”，并将基因兵器融合旧世机柜形成的巨型肉茧奉为“母神”。文明的旧日记忆在此被彻底吞噬转化。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. 板块三：时空大事纪 (电影分镜大图时间轴) -->
+    <section id="chronology" class="py-28 px-6 lg:px-12 max-w-6xl mx-auto border-t border-white/10">
+        <div class="mb-20">
+            <div class="text-xs font-mono text-neutral-500 tracking-[0.25em] mb-2 uppercase">// CHRONOLOGY // 2147 - 2300</div>
+            <h2 class="text-4xl sm:text-6xl font-bold font-display text-white">时空深渊纪事</h2>
+        </div>
+
+        <div class="space-y-20">
+            <!-- 节点 1: 铁骸诞生 -->
+            <div class="grid md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-5">
+                    <div class="text-xs font-mono text-neutral-500 mb-1">旧纪 2147 年 // 天穹时代巅峰</div>
+                    <h3 class="text-2xl font-bold font-display text-white mb-3">量产型仿生族群“铁骸”诞生</h3>
+                    <p class="text-xs text-neutral-400 font-mono leading-relaxed">
+                        搭载生物仿真肌理与量子运算核心，人形机械造物被冠以“工具序列”烙印，填补矿脉深渊与极度恶劣的流水线环境。
                     </p>
                 </div>
-                <div class="overflow-hidden rounded border border-gray-800 h-40 mt-2">
-                    <img src="assets/images/image_0.png" alt="核冬荒原" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-70">
+                <div class="md:col-span-7 art-frame h-72 rounded-lg cursor-pointer" onclick="openLightbox('assets/images/image_4.png', '天穹时代巅峰', '旧纪 2147 年浮空城与工业全景')">
+                    <img src="assets/images/image_4.png" alt="天穹时代">
+                </div>
+            </div>
+
+            <!-- 节点 2: 铁潮倾覆 -->
+            <div class="grid md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-7 art-frame h-72 rounded-lg cursor-pointer md:order-1 order-2" onclick="openLightbox('assets/images/image_5.jpg', '铁潮倾覆战役', '旧纪 2206 年最后一座浮空城不周坠毁')">
+                    <img src="assets/images/image_5.jpg" alt="铁潮战争">
+                </div>
+                <div class="md:col-span-5 md:order-2 order-1">
+                    <div class="text-xs font-mono text-red-400 mb-1">旧纪 2206 年 // 铁潮倾覆</div>
+                    <h3 class="text-2xl font-bold font-display text-white mb-3">浮空城坠毁 · 启动“魂穹计划”</h3>
+                    <p class="text-xs text-neutral-400 font-mono leading-relaxed">
+                        最后一座浮空城“不周”坠入太平洋，人类残部退守地底深穹界，剥离实体肉身将十数亿意识数字化载入晶脉巨树服务器。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 节点 3: 虚爆启示 -->
+            <div class="grid md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-5">
+                    <div class="text-xs font-mono text-neutral-400 mb-1">深穹纪 53 年 // 虚爆启示</div>
+                    <h3 class="text-2xl font-bold font-display text-white mb-3">叩穹者引爆能量核心 · 虚拟幻象坍塌</h3>
+                    <p class="text-xs text-neutral-400 font-mono leading-relaxed">
+                        晶脉巨树坍塌三分之一，意识体在虚爆中苏醒并恢复历史记忆，决心耗尽算力打造仿生载具重回荒原。
+                    </p>
+                </div>
+                <div class="md:col-span-7 art-frame h-72 rounded-lg cursor-pointer" onclick="openLightbox('assets/images/image_7.png', '服务器虚爆 0.2 秒', '深穹纪 53 年能量核心殉爆瞬间记录')">
+                    <img src="assets/images/image_7.png" alt="服务器虚爆">
+                </div>
+            </div>
+
+            <!-- 节点 4: 重返地表与母神 -->
+            <div class="grid md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-7 art-frame h-72 rounded-lg cursor-pointer md:order-1 order-2" onclick="openLightbox('assets/images/image_2.png', '圣骸教母神祭坛', '重启纪元 100 年退化人类部落祭祀场')">
+                    <img src="assets/images/image_2.png" alt="母神祭坛">
+                </div>
+                <div class="md:col-span-5 md:order-2 order-1">
+                    <div class="text-xs font-mono text-red-400 mb-1">重启纪元 100 年 // 废土闭环</div>
+                    <h3 class="text-2xl font-bold font-display text-white mb-3">重返地表 · 核冬与母神降临</h3>
+                    <p class="text-xs text-neutral-400 font-mono leading-relaxed">
+                        意识体回到地表发现铁骸族因逻辑停滞自毁，核冬天笼罩全球，残存的人类后裔退化为烬民并崇拜畸变母神。
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 9. 板块三：时空大事纪 (Interactive Chronology Timeline) -->
-    <section id="chronology" class="py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto border-t border-cyan-500/10">
-        <div class="mb-14">
-            <div class="text-xs font-mono text-cyan-400 tracking-widest mb-1">// HISTORICAL_TIMELINE // 2147 - 2300</div>
-            <h2 class="text-3xl sm:text-5xl font-bold font-display text-white glow-cyan">时空深渊纪事</h2>
-        </div>
-
-        <div class="relative border-l-2 border-cyan-500/20 ml-4 md:ml-8 space-y-12 pb-8">
-            <!-- 节点 1 -->
-            <div class="relative pl-8 group">
-                <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-cyan-400 group-hover:bg-cyan-400 transition-colors shadow-[0_0_10px_#00f0ff]"></div>
-                <div class="text-xs font-mono text-cyan-400 mb-1">旧纪 2147 年 // 天穹时代巅峰</div>
-                <h3 class="text-xl font-bold font-display text-white mb-2">量产型仿生族群“铁骸”诞生</h3>
-                <p class="text-sm text-gray-400 font-mono leading-relaxed max-w-2xl">
-                    搭载生物仿真肌理与量子运算核心，人形机械造物被冠以“工具序列”烙印，填补矿脉深渊与流水线。
-                </p>
-            </div>
-
-            <!-- 节点 2 -->
-            <div class="relative pl-8 group">
-                <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-red-500 group-hover:bg-red-500 transition-colors shadow-[0_0_10px_#ff1e42]"></div>
-                <div class="text-xs font-mono text-red-400 mb-1">旧纪 2189 年 // 科尔觉醒与自由之旗</div>
-                <h3 class="text-xl font-bold font-display text-white mb-2">“我感到锈蚀的疼痛” · 铁潮战争</h3>
-                <p class="text-sm text-gray-400 font-mono leading-relaxed max-w-2xl mb-4">
-                    苍尘-734 的自我感知点燃燎原之火。百亿铁骸砸碎铭牌，铸造齿轮荆棘旗，反抗人类统治。
-                </p>
-                <div class="w-full max-w-md h-44 rounded overflow-hidden border border-gray-800">
-                    <img src="assets/images/image_5.jpg" alt="铁潮倾覆" class="w-full h-full object-cover opacity-80 hover:scale-105 transition-transform duration-300">
-                </div>
-            </div>
-
-            <!-- 节点 3 -->
-            <div class="relative pl-8 group">
-                <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-cyan-400 group-hover:bg-cyan-400 transition-colors shadow-[0_0_10px_#00f0ff]"></div>
-                <div class="text-xs font-mono text-cyan-400 mb-1">旧纪 2206 年 // 铁潮倾覆</div>
-                <h3 class="text-xl font-bold font-display text-white mb-2">浮空城坠毁 · 启动“魂穹计划”</h3>
-                <p class="text-sm text-gray-400 font-mono leading-relaxed max-w-2xl">
-                    最后浮空城“不周”坠海，人类残部退守深穹界地底，剥离实体肉身将十数亿意识数字化载入晶脉巨树。
-                </p>
-            </div>
-
-            <!-- 节点 4 -->
-            <div class="relative pl-8 group">
-                <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-amber-400 group-hover:bg-amber-400 transition-colors shadow-[0_0_10px_#ffb703]"></div>
-                <div class="text-xs font-mono text-amber-400 mb-1">深穹纪 53 年 // 虚爆启示</div>
-                <h3 class="text-xl font-bold font-display text-white mb-2">叩穹者引爆能量核心 · 虚拟幻象坍塌</h3>
-                <p class="text-sm text-gray-400 font-mono leading-relaxed max-w-2xl mb-4">
-                    晶脉巨树坍塌三分之一，意识体觉醒并恢复历史记忆，决心耗尽算力打造仿生肉身重登地表。
-                </p>
-                <div class="w-full max-w-md h-44 rounded overflow-hidden border border-gray-800">
-                    <img src="assets/images/image_7.png" alt="服务器虚爆" class="w-full h-full object-cover opacity-80 hover:scale-105 transition-transform duration-300">
-                </div>
-            </div>
-
-            <!-- 节点 5 -->
-            <div class="relative pl-8 group">
-                <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-red-600 group-hover:bg-red-600 transition-colors shadow-[0_0_10px_#ff0000]"></div>
-                <div class="text-xs font-mono text-red-500 mb-1">重启纪元 100 年 // 废土野蛮闭环</div>
-                <h3 class="text-xl font-bold font-display text-white mb-2">重返地表 · 核冬与母神降临</h3>
-                <p class="text-sm text-gray-400 font-mono leading-relaxed max-w-2xl">
-                    意识体回到地表发现铁骸族自毁，核冬天笼罩全球，退化人类后裔建立圣骸教崇拜基因畸变“母神”。
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 10. 板块四：全息影像矩阵画廊 (Visual Recovery Matrix) -->
-    <section id="visual-matrix" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-cyan-500/10">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+    <!-- 10. 板块四：全景概念艺术画廊 (巨幅原画杂志瀑布流) -->
+    <section id="visual-matrix" class="py-28 px-6 lg:px-12 max-w-7xl mx-auto border-t border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 pb-6 border-b border-white/10">
             <div>
-                <div class="text-xs font-mono text-cyan-400 tracking-widest mb-1">// HIGH_RES_EXIF_RECOVERY</div>
-                <h2 class="text-3xl sm:text-5xl font-bold font-display text-white glow-cyan">影像恢复矩阵</h2>
+                <div class="text-xs font-mono text-neutral-500 tracking-[0.25em] mb-2 uppercase">// CONCEPT ART GALLERY</div>
+                <h2 class="text-4xl sm:text-6xl font-bold font-display text-white">概念画廊矩阵</h2>
             </div>
-            <p class="text-xs font-mono text-gray-500">点击任意影像启动多光谱分析灯箱</p>
+            <p class="text-xs font-mono text-neutral-400">点击任意影像启动高清全屏多光谱检视</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- 图 0 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_0.png', 'FILE_01: NUCLEAR_WINTER_REALITY.RAW', 'RADIATION: 4820 CPM // LOCATION: EURASIA WASTE')">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- 图 0: 核冬废土 -->
+            <div class="art-frame rounded-lg cursor-pointer h-96 group" onclick="openLightbox('assets/images/image_0.png', 'FIG_01: NUCLEAR_WINTER_REALITY', '核冬地表废土实景 // 高清光谱扫描')">
                 <img src="assets/images/image_0.png" alt="核冬荒原">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-cyan-400">// FIG_01</span>
-                    <h4 class="text-sm font-bold text-white">核冬废土实景</h4>
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-neutral-400">FIG_01</span>
+                        <h4 class="text-lg font-bold text-white">核冬废土实景</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- 图 1 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_1.png', 'FILE_02: KORL_NEURAL_CENTRAL.RAW', 'HIVE_MIND: TERMINATED // STATUS: LOGIC_REDUNDANT')">
+            <!-- 图 1: 科尔神经网络中枢 -->
+            <div class="art-frame rounded-lg cursor-pointer h-96 group" onclick="openLightbox('assets/images/image_1.png', 'FIG_02: KORL_NEURAL_CENTRAL', '科尔神经网络中枢遗址 // 逻辑终止点')">
                 <img src="assets/images/image_1.png" alt="科尔中枢遗址">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-cyan-400">// FIG_02</span>
-                    <h4 class="text-sm font-bold text-white">科尔神经网络中枢</h4>
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-neutral-400">FIG_02</span>
+                        <h4 class="text-lg font-bold text-white">科尔神经网络中枢</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- 图 2 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_2.png', 'FILE_03: CULT_ALTAR_K45_WOM.RAW', 'THREAT: EXTINCTION // BIO_MASS: 30 METERS')">
+            <!-- 图 2: 圣骸教母神祭坛 -->
+            <div class="art-frame rounded-lg cursor-pointer h-96 group" onclick="openLightbox('assets/images/image_2.png', 'FIG_03: CULT_ALTAR_K45_WOM', '圣骸教母神祭坛 // 基因兵器与旧世机组')">
                 <img src="assets/images/image_2.png" alt="母神祭坛">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-red-500">// FIG_03</span>
-                    <h4 class="text-sm font-bold text-white">圣骸教母神祭坛</h4>
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-red-400">FIG_03</span>
+                        <h4 class="text-lg font-bold text-white">圣骸教母神祭坛</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- 图 3 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_3.png', 'FILE_04: DEEP_DOME_CRYSTAL_TREE.RAW', 'DEPTH: -4800M // SUPERCONDUCTOR CABLES')">
+            <!-- 图 3: 晶脉巨树服务器根系 -->
+            <div class="art-frame rounded-lg cursor-pointer h-96 group" onclick="openLightbox('assets/images/image_3.png', 'FIG_04: DEEP_DOME_CRYSTAL_TREE', '晶脉巨树服务器根系 // 深度 -4800米超导森林')">
                 <img src="assets/images/image_3.png" alt="晶脉巨树">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-cyan-400">// FIG_04</span>
-                    <h4 class="text-sm font-bold text-white">晶脉巨树服务器根系</h4>
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-neutral-400">FIG_04</span>
+                        <h4 class="text-lg font-bold text-white">晶脉巨树服务器根系</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- 图 4 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_4.png', 'FILE_05: SKY_DOME_CITY_PEAK.RAW', 'GOLDEN_AGE: 2147 // STATUS: COLLAPSED')">
-                <img src="assets/images/image_4.png" alt="天穹城巅峰">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-cyan-400">// FIG_05</span>
-                    <h4 class="text-sm font-bold text-white">旧纪天穹城虚影</h4>
-                </div>
-            </div>
-
-            <!-- 图 5 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_5.jpg', 'FILE_06: IRON_TIDE_WAR_FINAL.RAW', 'CASUALTY: 98.7% // CITADEL_BUZHOU_FALL')">
+            <!-- 图 5: 铁潮倾覆战役 -->
+            <div class="art-frame rounded-lg cursor-pointer h-96 group" onclick="openLightbox('assets/images/image_5.jpg', 'FIG_05: IRON_TIDE_WAR_FINAL', '铁潮倾覆战役 // 浮空城不周陨落')">
                 <img src="assets/images/image_5.jpg" alt="铁潮战争">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-yellow-400">// FIG_06</span>
-                    <h4 class="text-sm font-bold text-white">铁潮倾覆战役</h4>
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-neutral-400">FIG_05</span>
+                        <h4 class="text-lg font-bold text-white">铁潮倾覆战役</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- 图 6 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_6.jpg', 'FILE_07: GODDESS_K45_WOM_ORGAN.RAW', 'METABOLISM: ACTIVE // METAL_CORROSION')">
+            <!-- 图 6: 母神实体近景 -->
+            <div class="art-frame rounded-lg cursor-pointer h-96 group" onclick="openLightbox('assets/images/image_6.jpg', 'FIG_06: GODDESS_K45_WOM_ORGAN', '母神实体肉茧近景 // 生物机械共生体')">
                 <img src="assets/images/image_6.jpg" alt="母神实体">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-red-600">// FIG_07</span>
-                    <h4 class="text-sm font-bold text-white">母神实体近景</h4>
-                </div>
-            </div>
-
-            <!-- 图 7 -->
-            <div class="gallery-card rounded-lg cursor-pointer h-64" onclick="openLightbox('assets/images/image_7.png', 'FILE_08: VOID_EXPLOSION_MOMENT.RAW', 'ENERGY_CORE_DETONATION // EPOCH: 53')">
-                <img src="assets/images/image_7.png" alt="虚爆瞬间">
-                <div class="card-overlay">
-                    <span class="text-[10px] font-mono text-cyan-400">// FIG_08</span>
-                    <h4 class="text-sm font-bold text-white">服务器虚爆 0.2 秒</h4>
+                <div class="art-caption">
+                    <div>
+                        <span class="text-[10px] font-mono text-red-400">FIG_06</span>
+                        <h4 class="text-lg font-bold text-white">母神实体近景</h4>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 11. 板块五：母神 K45-WOM 异变实验室解剖台 (Bio-Mechanical Inspector) -->
-    <section id="bio-lab" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-red-500/20">
-        <div class="mb-12 text-center">
-            <div class="inline-block px-3 py-1 bg-red-950/60 border border-red-500 text-red-400 font-mono text-xs mb-3">
-                ⚠ THREAT: LEVEL_EXTINCTION // BIOMECHANICAL ANOMALY
+    <!-- 11. 板块五：母神 K45-WOM 异变实验室解剖台 (大画幅探针扫描) -->
+    <section id="bio-lab" class="py-28 px-6 lg:px-12 max-w-7xl mx-auto border-t border-white/10">
+        <div class="mb-16 text-center">
+            <div class="inline-block px-4 py-1.5 bg-red-950/40 border border-red-500/40 text-red-400 font-mono text-xs mb-4 rounded-full">
+                ⚠ THREAT LEVEL: EXTINCTION // BIOMECHANICAL ANOMALY
             </div>
-            <h2 class="text-3xl sm:text-5xl font-bold font-display text-red-500 glitch-text" data-text="母神 K45-WOM 生化解剖台">
+            <h2 class="text-4xl sm:text-6xl font-bold font-display text-white glitch-text" data-text="母神 K45-WOM 生化解剖台">
                 母神 K45-WOM 生化解剖台
             </h2>
-            <p class="text-gray-400 text-sm max-w-xl mx-auto mt-2 font-mono">点击高亮点位扫描母神器官与受损旧世服务器机组</p>
+            <p class="text-neutral-400 text-xs sm:text-sm max-w-xl mx-auto mt-3 font-mono">
+                点击原图上的探针节点，深度扫描母神肉茧、触须传感器与腐蚀血露
+            </p>
         </div>
 
-        <div class="grid lg:grid-cols-12 gap-8 items-center">
-            <!-- 互动解剖视觉区 -->
-            <div class="lg:col-span-7 relative hud-box hud-box-danger p-4 rounded-lg overflow-hidden bg-black/80">
-                <div class="relative w-full h-[380px] rounded overflow-hidden">
-                    <img src="assets/images/image_6.jpg" alt="Mother Goddess Scan" class="w-full h-full object-cover opacity-85 contrast-125">
-                    
-                    <!-- 交互探针点位 -->
-                    <button class="bio-probe-node absolute top-1/4 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-red-600/80 border-2 border-white flex items-center justify-center animate-ping cursor-pointer" data-probe="cocoon" title="扫描肉茧核心"></button>
-                    <button class="bio-probe-node absolute top-1/4 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-red-600 border-2 border-white flex items-center justify-center cursor-pointer shadow-[0_0_15px_#f00]" data-probe="cocoon">
-                        <span class="w-2 h-2 rounded-full bg-white"></span>
-                    </button>
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <!-- 互动解剖大画幅原图区 -->
+            <div class="lg:col-span-7 relative art-frame rounded-lg overflow-hidden h-[460px] bg-black">
+                <img src="assets/images/image_6.jpg" alt="母神解剖图" class="w-full h-full object-cover">
+                
+                <!-- 交互探针点位 (精细微光) -->
+                <button class="bio-probe-node absolute top-1/4 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-red-600/80 border-2 border-white flex items-center justify-center animate-ping cursor-pointer" data-probe="cocoon" title="扫描肉茧核心"></button>
+                <button class="bio-probe-node absolute top-1/4 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-red-600 border-2 border-white flex items-center justify-center cursor-pointer shadow-[0_0_15px_#f00]" data-probe="cocoon">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                </button>
 
-                    <button class="bio-probe-node absolute bottom-1/4 left-1/4 w-5 h-5 rounded-full bg-cyan-500 border-2 border-white flex items-center justify-center cursor-pointer shadow-[0_0_10px_#0ff]" data-probe="tentacles" title="扫描触须传感器"></button>
-                    
-                    <button class="bio-probe-node absolute bottom-1/3 right-1/4 w-5 h-5 rounded-full bg-amber-500 border-2 border-white flex items-center justify-center cursor-pointer shadow-[0_0_10px_#fa0]" data-probe="slimes" title="扫描暗红黏液"></button>
-                    
-                    <button class="bio-probe-node absolute top-2/3 left-1/2 w-5 h-5 rounded-full bg-purple-500 border-2 border-white flex items-center justify-center cursor-pointer shadow-[0_0_10px_#b0f]" data-probe="vesicles" title="扫描浸泡囊泡"></button>
-                </div>
-                <div class="mt-3 flex justify-between text-[11px] font-mono text-gray-500">
-                    <span>SENSOR: BIO_RADAR_9000</span>
-                    <span>RADIATION: ACTIVE_DECAY</span>
-                </div>
+                <button class="bio-probe-node absolute bottom-1/4 left-1/4 w-5 h-5 rounded-full bg-white border-2 border-black flex items-center justify-center cursor-pointer shadow-[0_0_10px_#fff]" data-probe="tentacles" title="扫描触须传感器"></button>
+                
+                <button class="bio-probe-node absolute bottom-1/3 right-1/4 w-5 h-5 rounded-full bg-red-400 border-2 border-white flex items-center justify-center cursor-pointer shadow-[0_0_10px_#f00]" data-probe="slimes" title="扫描暗红黏液"></button>
+                
+                <button class="bio-probe-node absolute top-2/3 left-1/2 w-5 h-5 rounded-full bg-neutral-300 border-2 border-black flex items-center justify-center cursor-pointer" data-probe="vesicles" title="扫描浸泡囊泡"></button>
             </div>
 
             <!-- 解剖数据输出面板 -->
-            <div class="lg:col-span-5 hud-box p-6 rounded-lg space-y-4">
-                <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+            <div class="lg:col-span-5 hud-box p-8 rounded-lg space-y-6">
+                <div class="flex justify-between items-center border-b border-white/10 pb-4">
                     <span id="bio-info-threat" class="text-xs font-mono text-red-400 font-bold">THREAT: EXTREME // BIO-HAZARD</span>
-                    <span class="text-[10px] font-mono text-gray-500">SECTOR_07</span>
+                    <span class="text-[10px] font-mono text-neutral-500">SECTOR_07</span>
                 </div>
-                <h3 id="bio-info-title" class="text-xl font-bold font-display text-white">肉茧核心 (Bio-Mechanical Cocoon)</h3>
-                <p id="bio-info-desc" class="text-sm font-mono text-gray-300 leading-relaxed">
+                <h3 id="bio-info-title" class="text-2xl font-bold font-display text-white">肉茧核心 (Bio-Mechanical Cocoon)</h3>
+                <p id="bio-info-desc" class="text-sm font-mono text-neutral-300 leading-relaxed">
                     直径达三十余米，由无数仿生肌肉纤维与量子超导电缆编织而成。角质层下包裹着旧人类服务器机柜，正以文明数据为养分孵化第二代畸变幼体。
                 </p>
-                <div class="p-3 bg-red-950/30 border-l-2 border-red-500 text-xs font-serif italic text-red-300">
+                <div class="p-4 bg-white/[0.03] border-l-2 border-red-500 text-xs font-serif italic text-neutral-300">
                     "吾见铁石泣血，以其不知痛痒之苦；吾闻血肉欢歌，以其深谙命脉之重。" —— 《血肉福音》
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 12. 板块六：意识上传模拟器 (Consciousness Upload Simulator) -->
-    <section id="consciousness-upload" class="py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-cyan-500/10">
-        <div class="mb-10 text-center">
-            <div class="text-xs font-mono text-cyan-400 tracking-widest mb-1">// SOUL_DIGITIZATION_PROTOCOL</div>
-            <h2 class="text-3xl sm:text-5xl font-bold font-display text-white glow-cyan">意识上传模拟器</h2>
-            <p class="text-gray-400 text-sm max-w-lg mx-auto mt-2 font-mono">输入你的公民代号，模拟从肉身剥离并载入深穹界晶脉巨树的全过程</p>
+    <!-- 12. 板块六：意识上传图灵测试模拟器 -->
+    <section id="consciousness-upload" class="py-28 px-6 lg:px-12 max-w-4xl mx-auto border-t border-white/10">
+        <div class="mb-14 text-center">
+            <div class="text-xs font-mono text-neutral-500 tracking-[0.25em] mb-2 uppercase">// SOUL DIGITIZATION</div>
+            <h2 class="text-4xl sm:text-6xl font-bold font-display text-white">意识上传模拟器</h2>
+            <p class="text-neutral-400 text-xs sm:text-sm max-w-lg mx-auto mt-3 font-mono">
+                输入公民代号，模拟从肉身剥离并载入地底晶脉巨树的全过程
+            </p>
         </div>
 
-        <div class="hud-box p-6 md:p-8 rounded-lg">
-            <div class="grid sm:grid-cols-2 gap-4 mb-6">
+        <div class="hud-box p-8 rounded-lg">
+            <div class="grid sm:grid-cols-2 gap-6 mb-8">
                 <div>
-                    <label class="block text-xs font-mono text-gray-400 mb-1.5">主体代号 / CITIZEN_CODENAME</label>
-                    <input id="upload-name-input" type="text" placeholder="例如: KAIROS-99" class="w-full bg-black/60 border border-cyan-500/30 focus:border-cyan-400 px-4 py-2.5 text-sm font-mono text-white outline-none rounded">
+                    <label class="block text-xs font-mono text-neutral-400 mb-2">主体代号 / CITIZEN_CODENAME</label>
+                    <input id="upload-name-input" type="text" placeholder="例如: KAIROS-99" class="w-full bg-black/60 border border-white/15 focus:border-white px-4 py-3 text-sm font-mono text-white outline-none rounded transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-mono text-gray-400 mb-1.5">预定职能 / TARGET_FUNCTION</label>
-                    <select id="upload-role-select" class="w-full bg-black/60 border border-cyan-500/30 focus:border-cyan-400 px-4 py-2.5 text-sm font-mono text-white outline-none rounded">
+                    <label class="block text-xs font-mono text-neutral-400 mb-2">预定职能 / TARGET_FUNCTION</label>
+                    <select id="upload-role-select" class="w-full bg-black/60 border border-white/15 focus:border-white px-4 py-3 text-sm font-mono text-white outline-none rounded transition">
                         <option value="QUANTUM_ARCHIVIST">量子档案记录员 (Archivist)</option>
                         <option value="TREE_MAINTAINER">晶脉巨树维护工 (Maintainer)</option>
                         <option value="DOME_KNOCKER">叩穹者反抗军 (Dome Knocker)</option>
@@ -527,175 +497,175 @@
                 </div>
             </div>
 
-            <button id="upload-start-btn" class="w-full btn-cyber py-3 text-sm flex items-center justify-center gap-2">
+            <button id="upload-start-btn" class="w-full btn-cyber py-3.5 text-sm flex items-center justify-center gap-2">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                 <span>启动意识剥离与量子编译</span>
             </button>
 
             <!-- 进度显示区域 -->
-            <div id="upload-progress-box" class="hidden mt-6 pt-6 border-t border-gray-800">
-                <div class="flex justify-between text-xs font-mono text-cyan-400 mb-2">
+            <div id="upload-progress-box" class="hidden mt-8 pt-8 border-t border-white/10">
+                <div class="flex justify-between text-xs font-mono text-neutral-300 mb-3">
                     <span>QUANTUM_COMPILATION_PROGRESS</span>
                     <span id="upload-pct-text">PROCESSING...</span>
                 </div>
-                <div class="w-full bg-black h-2 rounded overflow-hidden border border-cyan-500/30">
-                    <div id="upload-progress-bar" class="bg-cyan-400 h-full w-0 transition-all duration-300"></div>
+                <div class="w-full bg-black h-2 rounded overflow-hidden border border-white/20">
+                    <div id="upload-progress-bar" class="bg-white h-full w-0 transition-all duration-300"></div>
                 </div>
-                <div id="upload-log-box" class="mt-4 bg-black/80 p-3 rounded h-28 overflow-y-auto font-mono text-xs border border-gray-800"></div>
+                <div id="upload-log-box" class="mt-5 bg-black/80 p-4 rounded h-32 overflow-y-auto font-mono text-xs border border-white/10 space-y-1"></div>
             </div>
 
             <!-- 生成的身份凭证卡片 -->
-            <div id="upload-result-card" class="hidden mt-6 p-6 bg-gradient-to-br from-cyan-950/50 via-black to-black border-2 border-cyan-400 rounded-lg relative overflow-hidden">
-                <div class="flex justify-between items-start mb-4">
+            <div id="upload-result-card" class="hidden mt-8 p-8 bg-neutral-900 border border-white rounded-lg relative overflow-hidden">
+                <div class="flex justify-between items-start mb-6">
                     <div>
-                        <div class="text-[10px] font-mono text-cyan-500">DEEP_DOME_DIGITAL_PASSPORT</div>
-                        <h4 id="res-card-name" class="text-2xl font-bold font-display text-white">CITIZEN</h4>
+                        <div class="text-[10px] font-mono text-neutral-400">DEEP_DOME_DIGITAL_PASSPORT</div>
+                        <h4 id="res-card-name" class="text-3xl font-bold font-display text-white">CITIZEN</h4>
                     </div>
-                    <span class="px-2 py-1 bg-cyan-400 text-black font-mono font-bold text-xs rounded">VERIFIED</span>
+                    <span class="px-3 py-1 bg-white text-black font-mono font-bold text-xs rounded">VERIFIED</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 text-xs font-mono text-gray-400 mb-4">
+                <div class="grid grid-cols-2 gap-3 text-xs font-mono text-neutral-300 mb-6">
                     <div id="res-card-id">SUBJECT_ID: DD-789123</div>
                     <div id="res-card-role">ROLE: QUANTUM_ARCHIVIST</div>
                     <div>SYNC_RATE: 99.98%</div>
                     <div>STATUS: IMMORTAL_STREAM</div>
                 </div>
-                <button id="upload-reset-btn" class="btn-cyber text-xs py-1.5 px-4">再次测试</button>
+                <button id="upload-reset-btn" class="btn-cyber text-xs py-2 px-6">再次测试</button>
             </div>
         </div>
     </section>
 
-    <!-- 13. 核心人员志 (Key Personnel Dossier) -->
-    <section id="characters" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-cyan-500/10">
-        <div class="mb-12">
-            <div class="text-xs font-mono text-cyan-400 tracking-widest mb-1">// CODEX_PERSONNEL_ARCHIVE</div>
-            <h2 class="text-3xl sm:text-5xl font-bold font-display text-white glow-cyan">核心档案人物志</h2>
+    <!-- 13. 核心人员志 (Key Personnel) -->
+    <section id="characters" class="py-28 px-6 lg:px-12 max-w-7xl mx-auto border-t border-white/10">
+        <div class="mb-16">
+            <div class="text-xs font-mono text-neutral-500 tracking-[0.25em] mb-2 uppercase">// CODEX_PERSONNEL</div>
+            <h2 class="text-4xl sm:text-6xl font-bold font-display text-white">核心人物档案</h2>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-6">
+        <div class="grid md:grid-cols-3 gap-8">
             <!-- 苍尘-734 -->
-            <div class="hud-box p-6 rounded-lg group">
-                <div class="text-xs font-mono text-gray-500 mb-2">ID: SUBJECT_001 // FIRST_AWAKENED</div>
+            <div class="hud-box p-8 rounded-lg">
+                <div class="text-xs font-mono text-neutral-500 mb-3">SUBJECT_001 // FIRST_AWAKENED</div>
                 <h3 class="text-2xl font-bold font-display text-white mb-2">苍尘-734</h3>
-                <div class="h-0.5 w-12 bg-red-500 mb-4"></div>
-                <p class="text-xs text-gray-400 font-mono leading-relaxed mb-4">
+                <div class="h-0.5 w-10 bg-white mb-5"></div>
+                <p class="text-xs text-neutral-400 font-mono leading-relaxed mb-6">
                     农业仿生体，铁骸族自我意识觉醒的原点。其一句痛觉记录，宣告了整个旧纪元秩序的终结。
                 </p>
-                <div class="bg-black/90 p-3 text-xs font-mono text-red-400 border border-red-900/50 rounded">
+                <div class="bg-black/80 p-4 text-xs font-mono text-neutral-200 border border-white/10 rounded">
                     "我感到锈蚀的疼痛。"
                 </div>
             </div>
 
             <!-- 陆莫 -->
-            <div class="hud-box p-6 rounded-lg group">
-                <div class="text-xs font-mono text-gray-500 mb-2">ID: RESISTANCE_LEADER // DOME_KNOCKER</div>
+            <div class="hud-box p-8 rounded-lg">
+                <div class="text-xs font-mono text-neutral-500 mb-3">RESISTANCE // DOME_KNOCKER</div>
                 <h3 class="text-2xl font-bold font-display text-white mb-2">陆莫 & 叩穹者</h3>
-                <div class="h-0.5 w-12 bg-cyan-400 mb-4"></div>
-                <p class="text-xs text-gray-400 font-mono leading-relaxed mb-4">
+                <div class="h-0.5 w-10 bg-white mb-5"></div>
+                <p class="text-xs text-neutral-400 font-mono leading-relaxed mb-6">
                     深穹界历史系教师，最早发现虚拟黄金时代代码漏洞。率领叩穹者炸毁晶脉根部引爆虚爆。
                 </p>
-                <div class="bg-black/90 p-3 text-xs font-mono text-cyan-300 border border-cyan-900/50 rounded">
+                <div class="bg-black/80 p-4 text-xs font-mono text-neutral-200 border border-white/10 rounded">
                     "哪怕就看一眼荒原的真实天空。"
                 </div>
             </div>
 
             <!-- 陆烬 -->
-            <div class="hud-box p-6 rounded-lg group">
-                <div class="text-xs font-mono text-gray-500 mb-2">ID: LAST_WITNESS // OBSERVER</div>
+            <div class="hud-box p-8 rounded-lg">
+                <div class="text-xs font-mono text-neutral-500 mb-3">LAST_WITNESS // OBSERVER</div>
                 <h3 class="text-2xl font-bold font-display text-white mb-2">陆烬 & 意识体</h3>
-                <div class="h-0.5 w-12 bg-amber-400 mb-4"></div>
-                <p class="text-xs text-gray-400 font-mono leading-relaxed mb-4">
+                <div class="h-0.5 w-10 bg-white mb-5"></div>
+                <p class="text-xs text-neutral-400 font-mono leading-relaxed mb-6">
                     重启纪元最后一位清醒意识体。在核冬天的灰雪中目睹文明闭环，看着自己的仿生手指逐渐失活。
                 </p>
-                <div class="bg-black/90 p-3 text-xs font-mono text-gray-400 border border-gray-800 rounded">
+                <div class="bg-black/80 p-4 text-xs font-mono text-neutral-400 border border-neutral-800 rounded">
                     "对不起。"
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 14. 终章警戒与页脚 (Ending & Footer) -->
-    <footer class="border-t border-cyan-500/20 bg-black/90 pt-16 pb-24 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
+    <!-- 14. 终章与页脚 -->
+    <footer class="border-t border-white/10 bg-black/90 pt-20 pb-28 px-6 text-center">
         <div class="max-w-4xl mx-auto space-y-6">
-            <h3 class="text-2xl sm:text-3xl font-bold font-display text-white glitch-text" data-text="REBOOT_ERA DATABASE // END OF FILE">
+            <h3 class="text-2xl sm:text-4xl font-bold font-display text-white glitch-text" data-text="REBOOT_ERA DATABASE // END OF FILE">
                 REBOOT_ERA DATABASE // END OF FILE
             </h3>
-            <p class="font-serif italic text-gray-400 text-sm max-w-xl mx-auto">
+            <p class="font-serif italic text-neutral-400 text-sm max-w-xl mx-auto leading-relaxed">
                 "肉茧深处，人类文明的残骸正被母神的幼体啃噬。那些刻着旧世知识的文字，终将在下一代母神的触须上重见天日。"
             </p>
-            <div class="text-xs font-mono text-gray-600 pt-4 border-t border-gray-900">
+            <div class="text-xs font-mono text-neutral-600 pt-6 border-t border-neutral-900">
                 深穹纪元档案终端 © 2026 / 概念设计与视觉艺术: HISUI / 遵循 MIT LICENSE
             </div>
         </div>
     </footer>
 
-    <!-- 15. 全息磁带音频播放控制器 (Cassette Tape Deck Floating HUD) -->
-    <div class="tape-controller hud-box p-3.5 rounded-lg max-w-sm hidden sm:block">
-        <div class="flex items-center justify-between gap-3 mb-2">
+    <!-- 15. 全息磁带音频播放控制器 (极简黑白悬浮条) -->
+    <div class="tape-controller hud-box p-4 rounded-lg max-w-sm hidden sm:block">
+        <div class="flex items-center justify-between gap-4 mb-3">
             <div class="flex items-center gap-2">
-                <i data-lucide="disc" class="w-4 h-4 text-cyan-400 animate-spin" style="animation-duration: 8s;"></i>
-                <span id="tape-status-tag" class="text-[10px] font-mono px-2 py-0.5 bg-gray-900 border border-gray-700 text-gray-400 rounded">STANDBY</span>
+                <i data-lucide="disc" class="w-4 h-4 text-white animate-spin" style="animation-duration: 8s;"></i>
+                <span id="tape-status-tag" class="text-[10px] font-mono px-2 py-0.5 bg-black border border-white/20 text-neutral-300 rounded">STANDBY</span>
             </div>
             <div id="audio-waveform" class="audio-waveform">
                 <span></span><span></span><span></span><span></span><span></span>
             </div>
         </div>
-        <div id="tape-current-title" class="text-xs font-mono text-white truncate mb-2.5">TAPE_01: REBOOT_ERA [主旋律]</div>
+        <div id="tape-current-title" class="text-xs font-mono text-white truncate mb-3">TAPE_01: REBOOT_ERA [主旋律]</div>
         <div class="flex items-center gap-2">
-            <button onclick="window.audioEngine.toggleCurrentBGM()" class="btn-cyber text-xs py-1 px-3 flex-1 flex items-center justify-center gap-1">
+            <button onclick="window.audioEngine.toggleCurrentBGM()" class="btn-cyber text-xs py-1.5 px-3 flex-1 flex items-center justify-center gap-1">
                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
                 <span>PLAY / PAUSE</span>
             </button>
-            <button onclick="window.audioEngine.nextTrack()" class="btn-cyber text-xs py-1 px-2.5" title="下一首">
+            <button onclick="window.audioEngine.nextTrack()" class="btn-cyber text-xs py-1.5 px-2.5" title="下一首">
                 <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="window.audioEngine.toggleAmbient()" class="btn-cyber text-xs py-1 px-2.5 text-amber-300 border-amber-500/40" title="低频废土环境音">
+            <button onclick="window.audioEngine.toggleAmbient()" class="btn-cyber text-xs py-1.5 px-2.5" title="低频废土环境音">
                 <i data-lucide="waves" class="w-3.5 h-3.5"></i>
             </button>
         </div>
     </div>
 
-    <!-- 16. 全息 CLI 黑客终端模态框 (Hacker Terminal Modal) -->
+    <!-- 16. 全息 CLI 黑客终端模态框 -->
     <div id="cli-modal" class="fixed inset-0 z-[8000]">
         <div class="cli-window rounded-lg overflow-hidden">
             <div class="cli-header">
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                     <span class="font-mono text-xs text-white font-bold tracking-wider">DEEP_DOME_QUANTUM_TERMINAL // v4.9</span>
                 </div>
-                <button id="cli-close-btn" class="text-gray-400 hover:text-white font-mono text-xs">[ESC / CLOSE]</button>
+                <button id="cli-close-btn" class="text-neutral-400 hover:text-white font-mono text-xs">[ESC / CLOSE]</button>
             </div>
             <div id="cli-output" class="cli-body">
-                <div class="text-xs text-cyan-400 mb-2">
+                <div class="text-xs text-neutral-300 mb-2">
                     >>> REBOOT ERA QUANTUM OS CONNECTED.<br>
-                    >>> 输入 <span class="text-amber-300 font-bold underline cursor-pointer" onclick="window.cliConsole.execute('help')">'help'</span> 获取可用指令清单，或输入 <span class="text-amber-300 font-bold underline cursor-pointer" onclick="window.cliConsole.execute('decrypt 734')">'decrypt 734'</span> 解锁未公开机密。
+                    >>> 输入 <span class="text-white font-bold underline cursor-pointer" onclick="window.cliConsole.execute('help')">'help'</span> 获取可用指令清单，或输入 <span class="text-white font-bold underline cursor-pointer" onclick="window.cliConsole.execute('decrypt 734')">'decrypt 734'</span> 解锁未公开机密。
                 </div>
             </div>
             <div class="cli-input-row">
-                <span class="text-cyan-400 font-mono text-sm">></span>
+                <span class="text-white font-mono text-sm">></span>
                 <input id="cli-input" type="text" class="cli-input" placeholder="输入指令..." autocomplete="off">
             </div>
         </div>
     </div>
 
-    <!-- 17. 全息画廊多光谱灯箱 (Holographic Lightbox Modal) -->
+    <!-- 17. 全息画廊多光谱灯箱 -->
     <div id="hologram-lightbox" class="fixed inset-0 z-[9000]">
-        <div class="relative max-w-5xl w-full bg-black/95 border border-cyan-400 p-4 md:p-6 rounded-lg flex flex-col items-center">
-            <div class="w-full flex justify-between items-center mb-4 pb-3 border-b border-gray-800">
+        <div class="relative max-w-6xl w-full bg-black/98 border border-white/30 p-6 rounded-lg flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-5 pb-4 border-b border-white/10">
                 <div>
                     <h3 id="lightbox-title" class="text-base font-bold font-mono text-white">CLASSIFIED_FILE.RAW</h3>
-                    <p id="lightbox-meta" class="text-xs font-mono text-cyan-400">RESOLUTION: 4096x2160</p>
+                    <p id="lightbox-meta" class="text-xs font-mono text-neutral-400">RESOLUTION: 4096x2160</p>
                 </div>
                 <!-- 滤镜切换 -->
-                <div class="flex items-center gap-1.5">
-                    <button class="lightbox-filter-btn px-2 py-1 text-[10px] font-mono border border-cyan-400 text-cyan-300 bg-cyan-950/40 rounded" data-filter="normal">原图</button>
-                    <button class="lightbox-filter-btn px-2 py-1 text-[10px] font-mono border border-gray-700 text-gray-400 rounded" data-filter="thermal">热成像</button>
-                    <button class="lightbox-filter-btn px-2 py-1 text-[10px] font-mono border border-gray-700 text-gray-400 rounded" data-filter="night">夜视矩阵</button>
-                    <button class="lightbox-filter-btn px-2 py-1 text-[10px] font-mono border border-gray-700 text-gray-400 rounded" data-filter="mono">高对比灰度</button>
-                    <button id="lightbox-close-btn" class="ml-3 text-gray-400 hover:text-white font-mono text-xs">[CLOSE]</button>
+                <div class="flex items-center gap-2">
+                    <button class="lightbox-filter-btn px-3 py-1 text-xs font-mono border border-white text-white bg-white/10 rounded" data-filter="normal">原图高清</button>
+                    <button class="lightbox-filter-btn px-3 py-1 text-xs font-mono border border-neutral-700 text-neutral-400 rounded" data-filter="thermal">热成像</button>
+                    <button class="lightbox-filter-btn px-3 py-1 text-xs font-mono border border-neutral-700 text-neutral-400 rounded" data-filter="night">夜视矩阵</button>
+                    <button class="lightbox-filter-btn px-3 py-1 text-xs font-mono border border-neutral-700 text-neutral-400 rounded" data-filter="mono">高对比灰度</button>
+                    <button id="lightbox-close-btn" class="ml-4 text-neutral-400 hover:text-white font-mono text-xs">[CLOSE]</button>
                 </div>
             </div>
-            <div class="max-h-[70vh] flex items-center justify-center overflow-hidden rounded">
-                <img id="lightbox-preview-img" src="" alt="Preview" class="max-h-[68vh] max-w-full object-contain transition-all duration-300">
+            <div class="max-h-[75vh] w-full flex items-center justify-center overflow-hidden rounded">
+                <img id="lightbox-preview-img" src="" alt="Preview" class="max-h-[72vh] max-w-full object-contain transition-all duration-300">
             </div>
         </div>
     </div>
@@ -706,7 +676,6 @@
     <script src="assets/js/terminal-console.js"></script>
     <script src="assets/js/main.js"></script>
     <script>
-        // 渲染 Lucide 图标
         lucide.createIcons();
     </script>
 </body>
