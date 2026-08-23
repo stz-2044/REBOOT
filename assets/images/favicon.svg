@@ -1,16 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-    <!-- 背景圆角底块 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <!-- 极黑微圆角底 -->
     <rect width="64" height="64" rx="14" fill="#060709" />
-    <rect width="64" height="64" rx="14" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.2" />
-
-    <!-- 外部旋转刻度环 -->
-    <circle cx="32" cy="32" r="23" stroke="#6fe7f7" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.6" />
     
-    <!-- 内部科技六边形 / 晶脉核心 -->
-    <polygon points="32,15 47,23.5 47,40.5 32,49 17,40.5 17,23.5" stroke="#ffffff" stroke-width="1.8" fill="#0d1117" fill-opacity="0.8" />
-
-    <!-- 重启箭头与量子能量核 (REBOOT CORE) -->
-    <path d="M32 21 V29 M32 29 L28 25 M32 29 L36 25" stroke="#6fe7f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="32" cy="37" r="3" fill="#ffffff" />
-    <circle cx="32" cy="37" r="5" stroke="#6fe7f7" stroke-width="1" stroke-opacity="0.8" />
+    <!-- 粗粝未来主义切角 R 标志 (REBOOT Monogram) -->
+    <path d="M16 12 H37 C45.5 12 51 17 51 24.5 C51 31.2 46.8 35.8 40.2 37 L51.5 52 H39.5 L29.5 38 H26 V52 H16 V12 Z M26 20 V30 H36.5 C40.5 30 42.5 28 42.5 25 C42.5 22 40.5 20 36.5 20 H26 Z" fill="#FFFFFF" />
+    
+    <!-- 右上角能量信标点 -->
+    <circle cx="50" cy="13" r="3.5" fill="#6FE7F7" />
 </svg>
