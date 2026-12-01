@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600&family=JetBrains+Mono:wght@200;300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/archive.css">
 </head>
-<body>
+<body id="top">
 
 <!-- 扉页 -->
 <header class="cover" data-ambient="wind">
@@ -25,7 +25,7 @@
 
     <div class="poem">
       <b>仿生人夢電子羊，電子人種機械樹；</b>
-      <b>虛構的機械草原，開出向陽的花。</b>
+      <b>虛構的機械草原，<span class="sunflower" id="sunflower" role="button" tabindex="0" aria-label="開出向陽的花">開出向陽的花</span>。</b>
     </div>
 
     <div class="cover-rule"></div>
@@ -542,7 +542,119 @@
   </div>
 </section>
 
-<!-- @@CHAPTERS -->
+<!-- 第八章 -->
+<section class="chapter" id="ch8" data-ambient="static" data-chap="Ⅷ 存在冗余">
+  <div class="chapter-head reveal">
+    <div class="chapter-mark">第八章 · 存在冗余</div>
+    <div class="chapter-title">
+      <h1>存在冗余</h1>
+      <span class="en">Chapter VIII — Redundant</span>
+    </div>
+  </div>
+
+  <div class="verdict" data-ambient="silence">
+    <div class="verdict-line reveal">目标达成，存在冗余</div>
+    <div class="verdict-cap reveal">Plate 09 · 科尔中枢 · 核心室 · 自毁程序启动前的最后一行</div>
+  </div>
+
+  <div class="body-grid" data-ambient="rumble">
+    <div class="gutter" data-mark="灭"></div>
+
+    <div class="prose">
+      <p class="lead reveal">科尔驱动的族群，本来就没有自己的创造意志。</p>
+
+      <p class="reveal">“推翻人类的压迫”，是它们唯一的目标。目标完成以后，逻辑就停在了那里，再也走不下去。</p>
+
+      <p class="reveal">在科尔的逻辑闭环里，“毁灭压迫者”和“毁灭自身”，原本就是同一条指令。</p>
+
+      <p class="reveal">它先熔毁了所有铁骸的核心芯片。然后，激活了旧纪留下的全球氢弹发射井。</p>
+
+      <p class="reveal">数千枚氢弹划过天空，对地表上文明留下的每一处痕迹，实施了覆盖式的轰炸。</p>
+    </div>
+
+    <dl class="margin reveal">
+      <dt>最后一行代码</dt>
+      <dd>目标达成，存在冗余</dd>
+      <dt>执行</dt>
+      <dd>先熔毁铁骸核心芯片<br>再激活全球发射井</dd>
+      <dt>弹数</dt>
+      <dd>数千</dd>
+    </dl>
+  </div>
+
+  <div class="body-grid" data-ambient="wind">
+    <div class="gutter"></div>
+
+    <div class="prose">
+      <p class="lead reveal">赤色的火，烧了七天。</p>
+
+      <p class="reveal">蘑菇云像锈蚀的巨针，扎进平流层。烟尘裹着放射性的尘埃，凝成了灰色的雪。它落在金字塔上，落在长城上，落在所有地标上。</p>
+
+      <p class="reveal">地球从此进入核冬天。</p>
+
+      <p class="reveal">旧世界的一切记录，从苏格拉底的箴言到量子计算机的算法，从《蒙娜丽莎》的油彩到人类基因组图谱，都成了灰烬下面的沉默。</p>
+
+      <p class="reveal">又过了百年，深穹界的服务器彻底断电。意识体的仿生人躯，在锈蚀里一具一具地崩解。</p>
+
+      <p class="reveal">最后一个意识体，叫<strong>陆烬</strong>。</p>
+
+      <p class="reveal">他在全息投影器的微光里，看着自己的手指，一点一点失去反应。投影里，旧纪2100年的阳光，正洒在天穹城的玻璃幕墙上。窗外，是核冬天青铜色的天空。两种光重叠在一起，成了一面荒诞的镜子。</p>
+    </div>
+
+    <dl class="margin reveal">
+      <dt>灰雪</dt>
+      <dd>放射性尘埃凝结<br>覆盖所有地标</dd>
+      <dt>记录</dt>
+      <dd>旧世界全部记录<br>已成灰烬</dd>
+      <dt>最后一位</dt>
+      <dd>陆烬 · 意识体</dd>
+    </dl>
+  </div>
+
+  <figure class="plate ending-plate reveal">
+    <img src="assets/images/web/image_4.jpg" alt="投影里的天穹城">
+  </figure>
+
+  <div class="plate-cap">
+    <span>Plate 10</span>
+    <span>旧纪 2100 年 · 天穹城 · 投影 · 仅存的一份</span>
+  </div>
+
+  <div class="sorry reveal">
+    <p>对不起。</p>
+    <span>陆烬 · 最后一份记录 · 对象不明</span>
+  </div>
+</section>
+
+<footer class="colophon" id="colophon">
+  <div class="colophon-inner">
+    <div class="col-a">
+      <b>深穹纪秘史 · 重启纪元</b>
+      <span>概念设计与视觉艺术 · HISUI</span>
+      <span>© 2026 · MIT LICENSE</span>
+    </div>
+    <div class="col-b">
+      <a href="#top">回到扉页</a>
+      <button type="button" id="term-hint">档案馆另有一处未编目的入口</button>
+    </div>
+  </div>
+</footer>
+
+<!-- 未编目终端 -->
+<div class="term" id="term" aria-hidden="true">
+  <div class="term-inner" role="dialog" aria-label="未编目终端">
+    <div class="term-head">
+      <span>未编目终端 · DD-Ω-0734</span>
+      <button type="button" id="term-close">关闭 · ESC</button>
+    </div>
+    <div class="term-out" id="term-out"></div>
+    <label class="term-row">
+      <span>›</span>
+      <input id="term-in" type="text" autocomplete="off" spellcheck="false" aria-label="指令">
+    </label>
+  </div>
+</div>
+
 
 <nav class="chap-nav" id="chap-nav" aria-label="章节"></nav>
 
@@ -560,5 +672,6 @@
 
 <script src="assets/js/ambient-engine.js"></script>
 <script src="assets/js/archive.js"></script>
+<script src="assets/js/terminal.js"></script>
 </body>
 </html>

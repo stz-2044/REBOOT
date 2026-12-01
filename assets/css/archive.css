@@ -378,3 +378,70 @@ body[data-theme="red"]{background-color:#0c0809}
 .pr-m{font-family:var(--mono);font-size:10px;font-weight:300;letter-spacing:.2em;color:var(--ash-dim);margin-bottom:1.2em}
 .pr-x{font-family:var(--serif);font-weight:300;font-size:clamp(15px,1.15vw,17px);line-height:2.15;letter-spacing:.035em;color:var(--ash-mid)}
 @media(max-width:820px){.probe-readout{grid-template-columns:1fr;gap:10px}}
+
+/* ============================ 扉页彩蛋：向阳的花 ============================ */
+.sunflower{cursor:pointer;border-bottom:1px dashed var(--hair);transition:border-color .6s var(--ease),color .6s}
+.sunflower:hover,.sunflower:focus-visible{border-bottom-color:var(--ash-mid);outline:0}
+.flare{position:fixed;inset:0;z-index:90;pointer-events:none;background:#f2efe8;opacity:0}
+.flare.go{animation:flash 2.6s var(--ease) both}
+
+/* ============================ 第八章：存在冗余 ============================ */
+/* 这一屏只有一行字。机器的声音，没有任何修饰 */
+.verdict{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 clamp(24px,9vw,140px);text-align:center}
+.verdict-line{font-family:var(--mono);font-weight:200;font-size:clamp(20px,3.6vw,48px);letter-spacing:.34em;color:var(--ash);padding-left:.34em}
+.verdict-cap{font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.3em;color:var(--ash-faint);text-transform:uppercase}
+
+.ending-plate img{filter:saturate(.7) brightness(.82) contrast(1.04)}
+.sorry{padding:clamp(100px,16vw,200px) clamp(24px,9vw,140px) clamp(120px,18vw,240px);text-align:center}
+.sorry p{font-family:var(--serif);font-weight:200;font-size:clamp(30px,5.4vw,72px);letter-spacing:.3em;padding-left:.3em;color:var(--ash)}
+.sorry span{display:block;margin-top:34px;font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.32em;color:var(--ash-faint);text-transform:uppercase}
+
+.colophon{border-top:1px solid var(--hair-soft);padding:clamp(40px,6vw,64px) clamp(24px,9vw,140px) clamp(70px,9vw,100px)}
+.colophon-inner{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.colophon b{display:block;font-family:var(--serif);font-weight:300;font-size:14px;letter-spacing:.3em;color:var(--ash-dim);margin-bottom:14px}
+.colophon .col-a span{display:block;font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.22em;color:var(--ash-faint);line-height:2.1}
+.colophon .col-b{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.colophon .col-b a,.colophon .col-b button{
+  font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.26em;color:var(--ash-faint);
+  background:none;border:0;cursor:pointer;text-decoration:none;transition:color .6s;padding:0;
+}
+.colophon .col-b a:hover,.colophon .col-b button:hover{color:var(--ash-mid)}
+
+/* ============================ 未编目终端 ============================ */
+.term{
+  position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;
+  padding:clamp(16px,4vw,48px);background:rgba(6,7,8,.88);backdrop-filter:blur(3px);
+  opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s linear .7s;
+}
+.term.open{opacity:1;visibility:visible;transition:opacity .7s var(--ease),visibility 0s}
+.term-inner{
+  width:min(760px,100%);max-height:min(78vh,720px);display:flex;flex-direction:column;
+  border-top:1px solid var(--hair);padding-top:14px;
+  transform:translateY(14px);transition:transform .9s var(--ease);
+}
+.term.open .term-inner{transform:none}
+.term-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;
+  font-family:var(--mono);font-weight:300;font-size:9px;letter-spacing:.3em;color:var(--ash-faint);text-transform:uppercase}
+.term-head button{background:none;border:0;cursor:pointer;font:inherit;letter-spacing:.3em;color:var(--ash-faint);transition:color .5s}
+.term-head button:hover{color:var(--ash-mid)}
+.term-out{overflow-y:auto;padding-right:10px;flex:1;min-height:90px;scrollbar-width:thin;scrollbar-color:var(--ash-faint) transparent}
+.term-out p{font-family:var(--mono);font-weight:300;font-size:12px;line-height:2.1;letter-spacing:.08em;color:var(--ash-mid);margin-bottom:2px;
+  opacity:0;transform:translateY(4px);animation:tl .8s var(--ease) forwards}
+@keyframes tl{to{opacity:1;transform:none}}
+.term-out p.cmd{color:var(--ash);margin-top:14px}
+.term-out p.dim{color:var(--ash-dim)}
+.term-out p.faint{color:var(--ash-faint)}
+.term-out p.voice{font-family:var(--serif);font-size:15px;line-height:2.1;letter-spacing:.05em;color:var(--ash);margin:8px 0}
+.term-out p.red{color:var(--red)}
+.term-out p.gap{height:10px}
+.term-out .stamp{display:inline-block;margin:10px 0 2px;padding:10px 16px;border:1px solid var(--hair);font-family:var(--mono);font-size:11px;line-height:2.1;letter-spacing:.14em;color:var(--ash-mid);opacity:0;animation:tl .8s var(--ease) forwards}
+.term-row{display:flex;align-items:center;gap:12px;border-top:1px solid var(--hair-soft);margin-top:12px;padding-top:14px}
+.term-row span{font-family:var(--mono);font-size:13px;color:var(--ash-dim)}
+.term-row input{flex:1;background:none;border:0;outline:0;font-family:var(--mono);font-weight:300;font-size:13px;letter-spacing:.1em;color:var(--ash);caret-color:var(--ash-mid)}
+
+/* 越权：整页色板偏向暗红。不是红光闪烁，只是所有灰都变得不太对 */
+body.alert{
+  --ash:#e0b8b2;--ash-mid:#a8706a;--ash-dim:#6e3a36;--ash-faint:#3d1d1b;
+  --hair:rgba(163,61,53,.22);--hair-soft:rgba(163,61,53,.1);background-color:#0c0809;
+}
+body.alert .plate img{filter:saturate(.7) sepia(.5) hue-rotate(-18deg) brightness(.9)}
