@@ -262,3 +262,41 @@ body::after{
 /* 最后一行：自白。单独拉开，不加任何装饰 */
 #pain-line{margin-top:2.4em;margin-bottom:0;letter-spacing:.12em;cursor:default;user-select:none}
 #pain-line .ch{display:inline-block;transition:opacity 2.6s var(--ease),transform 2.6s var(--ease),filter 2.6s var(--ease)}
+
+/* ============================ 第四章：深穹 ============================ */
+/* 被删除的词条：划掉，但仍然留着。删除不等于不存在 */
+.margin dd.struck{text-decoration:line-through;text-decoration-color:var(--ash-faint);margin-bottom:4px}
+
+/* ============================ 第五章：虚爆 ============================ */
+/* 满宽的单栏正文：像一份调查记录的前半段，克制、平静 */
+.prose-wide{
+  max-width:34em;margin:0 0 0 calc(clamp(24px,9vw,140px) + 64px + clamp(16px,3vw,38px));
+  padding-right:24px;
+}
+.prose-wide p{
+  font-family:var(--serif);font-weight:300;
+  font-size:clamp(15px,1.15vw,17px);line-height:2.15;letter-spacing:.035em;color:var(--ash-mid);
+  margin-bottom:1.7em;
+}
+.prose-wide p strong{font-weight:400;color:var(--ash)}
+.prose-wide p.quote{font-size:clamp(18px,1.8vw,22px);color:var(--ash);margin-top:2.4em;letter-spacing:.08em}
+
+/* 零点：整页只有一行时间戳。前面的全部铺垫，都是为了让这一行安静下来 */
+.burst-zero{
+  min-height:70vh;display:flex;align-items:center;justify-content:center;
+  margin:clamp(50px,8vw,100px) 0 0;
+}
+.burst-zero span{
+  font-family:var(--mono);font-weight:200;font-size:clamp(11px,1.4vw,15px);
+  letter-spacing:.5em;color:var(--ash-dim);
+}
+/* 白光：虚爆的图版进入视口时，先过曝再回落 */
+.burst-plate{position:relative}
+.burst-plate::after{
+  content:'';position:absolute;inset:0;background:#f2efe8;opacity:0;pointer-events:none;
+}
+.burst-plate.in::after{animation:flash 2.4s var(--ease) both}
+@keyframes flash{0%{opacity:.95}18%{opacity:.7}100%{opacity:0}}
+.burst-plate img{filter:saturate(.9) brightness(.9) contrast(1.05)}
+@media(max-width:820px){.prose-wide{margin-left:clamp(24px,9vw,140px)}}
+@media(prefers-reduced-motion:reduce){.burst-plate.in::after{animation:none}}

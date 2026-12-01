@@ -38,6 +38,7 @@
   function activeZone() {
     const mid = window.innerHeight * 0.5;
     let hit = null;
+    // 区块可以嵌套（章节里再放一个静默区）：文档顺序靠后的更内层，后命中的覆盖先命中的
     zones.forEach((z) => {
       const r = z.getBoundingClientRect();
       if (r.top <= mid && r.bottom >= mid) hit = z;
@@ -171,6 +172,27 @@
     }
     ['mouseenter', 'touchstart'].forEach((ev) => line.addEventListener(ev, rust, { passive: true }));
     ['mouseleave', 'touchend', 'touchcancel'].forEach((ev) => line.addEventListener(ev, restore));
+  })();
+
+  /* ---------- 虚爆：先静，再响 ----------
+     "silence" 场景在进入章节时已经把所有声音硬切掉。图版进入视口、白光落下的同时，
+     给一声很低的闷响，然后把风声缓缓接回来。只触发一次。 */
+  (function initBurst() {
+    const plate = document.querySelector('.burst-plate');
+    if (!plate) return;
+    let fired = false;
+    const bio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting || fired) return;
+        fired = true;
+        ambient.thud(48, 0.16, 1.6);
+        setTimeout(() => ambient.thud(34, 0.1, 2.4), 420);
+        // 余波：回到风声。currentScene 置空，让下一次 syncAmbient 重新接管
+        setTimeout(() => { ambient.currentScene = null; syncAmbient(); }, 2600);
+        bio.disconnect();
+      });
+    }, { threshold: 0.35 });
+    bio.observe(plate);
   })();
 
   window.archive = { observeReveals, syncAmbient };
