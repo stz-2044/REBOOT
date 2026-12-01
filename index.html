@@ -634,17 +634,17 @@
                 <span></span><span></span><span></span><span></span><span></span>
             </div>
         </div>
-        <div id="tape-current-title" class="text-xs font-mono text-white truncate mb-3">TAPE_01: REBOOT_ERA [主旋律]</div>
+        <div id="tape-current-title" class="text-xs font-mono text-white truncate mb-3">01 REBOOT_ERA [机械觉醒] · 已停</div>
         <div class="flex items-center gap-2">
-            <button onclick="window.audioEngine.toggleCurrentBGM()" class="btn-cyber text-xs py-1.5 px-3 flex-1 flex items-center justify-center gap-1">
+            <button onclick="window.audioEngine.toggleCurrentBGM()" class="btn-cyber text-xs py-1.5 px-3 flex-1 flex items-center justify-center gap-1" title="配乐（默认关闭）">
                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                <span>PLAY / PAUSE</span>
+                <span id="tape-play-label">PLAY</span>
             </button>
             <button onclick="window.audioEngine.nextTrack()" class="btn-cyber text-xs py-1.5 px-2.5" title="下一首">
                 <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="window.audioEngine.toggleAmbient()" class="btn-cyber text-xs py-1.5 px-2.5" title="低频废土环境音">
-                <i data-lucide="waves" class="w-3.5 h-3.5"></i>
+            <button id="ambient-toggle-btn" onclick="window.audioEngine.toggleAmbient()" class="btn-cyber ambient-btn text-xs py-1.5 px-2.5" title="环境音：关（点击开启）" aria-pressed="false">
+                <i data-lucide="wind" class="w-3.5 h-3.5"></i>
             </button>
         </div>
     </div>
@@ -696,6 +696,7 @@
     </div>
 
     <!-- 18. 引入核心交互脚本 -->
+    <script src="assets/js/ambient-engine.js"></script>
     <script src="assets/js/audio-engine.js"></script>
     <script src="assets/js/three-scene.js"></script>
     <script src="assets/js/terminal-console.js"></script>

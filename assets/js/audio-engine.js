@@ -1,239 +1,162 @@
 /**
- * REBOOT ERA // 声音与合成器引擎 (AUDIO SYNTHESIZER & TAPE ENGINE)
- * 基于 Web Audio API 的低频环境音合成、UI微交互声效与三轨磁带音频管理
+ * REBOOT ERA // 声音总线 (AUDIO FACADE)
+ *
+ * 重构说明：
+ *  - 环境音：由 ambient-engine.js 实时合成，随滚动按 data-ambient 区块换场。默认关闭。
+ *  - 配乐：保留 assets/audio/bgm1~3.mp3，由磁带机播放。默认关闭，手动开启后 6 秒淡入。
+ *  - UI 音效：取消原先的滴答 / 悬停 / 上行琶音。它们是"游戏菜单"的语言，与故事调性不符。
+ *    保留旧接口名（playBeep / playHover ...）只为兼容 main.js 与终端的调用；
+ *    其中仅 playConfirm、playGlitchWarning 在环境音开启时给出一声极轻的低频闷响。
+ *
+ * 依赖：必须在 ambient-engine.js 之后加载。
  */
 
-class RebootAudioEngine {
-    constructor() {
-        this.ctx = null;
-        this.ambientGain = null;
-        this.ambientOscillators = [];
-        this.isAmbientPlaying = false;
-        
-        this.currentTrack = null;
-        this.currentTrackIndex = null;
-        this.audioElement = new Audio();
-        this.audioElement.loop = true;
-        this.audioElement.volume = 0.45;
-        this.isPlayingBGM = false;
+(function () {
+    const ambient = new RebootAmbientEngine();
+    const tape = new RebootTapeDeck();
 
-        this.tracks = [
-            { id: 1, title: "REBOOT_ERA [主旋律: 机械觉醒]", file: "assets/audio/bgm1.mp3", duration: "03:42" },
-            { id: 2, title: "NUCLEAR_WINTER [核冬荒原: 灰雪狂想]", file: "assets/audio/bgm2.mp3", duration: "04:15" },
-            { id: 3, title: "CULT_RITUAL [圣骸母神: 血肉祭典]", file: "assets/audio/bgm3.mp3", duration: "05:08" }
-        ];
+    /** 低频闷响：像隔着一层金属板敲了一下。仅在环境音开启时发声。 */
+    function thud(freq, level, seconds) {
+        if (!ambient.enabled || !ambient.ctx) return;
+        const ctx = ambient.ctx;
+        const t = ctx.currentTime;
 
-        this.setupAudioElementListeners();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.6, t + seconds);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 420;
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(level, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(ambient.limiter);
+        osc.start(t);
+        osc.stop(t + seconds + 0.05);
     }
 
-    init() {
-        if (!this.ctx) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioContext();
-            this.initAmbientSubEngine();
-        }
-        if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
-        }
-    }
+    /* ---------- 页面区块 -> 环境音场景 ---------- */
 
-    // 初始化低频共振脉冲生成器 (Sub-bass Ambient Drone)
-    initAmbientSubEngine() {
-        this.ambientGain = this.ctx.createGain();
-        this.ambientGain.gain.value = 0;
-        this.ambientGain.connect(this.ctx.destination);
+    const SCENE_MAP = {
+        'hero-intro': 'wind',
+        'world-hub': 'wind',
+        'classified-logs': 'static',
+        'chronology': 'hum',
+        'visual-matrix': 'wind',
+        'bio-lab': 'deep',
+        'consciousness-upload': 'hum',
+        'characters': 'deep'
+    };
 
-        const freqs = [55, 58.27, 82.4, 110];
-        freqs.forEach(f => {
-            const osc = this.ctx.createOscillator();
-            osc.type = 'sawtooth';
-            osc.frequency.value = f;
+    let zones = [];
+    let ticking = false;
 
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.value = 160;
-            filter.Q.value = 2.5;
-
-            const lfo = this.ctx.createOscillator();
-            lfo.type = 'sine';
-            lfo.frequency.value = 0.08 + Math.random() * 0.05;
-
-            const lfoGain = this.ctx.createGain();
-            lfoGain.gain.value = 50;
-            lfo.connect(lfoGain);
-            lfoGain.connect(filter.frequency);
-
-            osc.connect(filter);
-            filter.connect(this.ambientGain);
-
-            osc.start();
-            lfo.start();
-            this.ambientOscillators.push({ osc, lfo });
+    function collectZones() {
+        // 没有手写 data-ambient 的区块，按 id 映射补上
+        Object.keys(SCENE_MAP).forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.hasAttribute('data-ambient')) {
+                el.setAttribute('data-ambient', SCENE_MAP[id]);
+            }
         });
+        zones = Array.from(document.querySelectorAll('[data-ambient]'));
     }
 
-    // UI 合成音效：滴答解码声
-    playBeep(freq = 880, duration = 0.04, type = 'sine') {
-        try {
-            this.init();
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(freq * 0.5, this.ctx.currentTime + duration);
-
-            gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
-
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-
-            osc.start();
-            osc.stop(this.ctx.currentTime + duration);
-        } catch (e) {}
-    }
-
-    // UI 合成音效：悬停高频机械流
-    playHover() {
-        this.playBeep(1200 + Math.random() * 400, 0.03, 'triangle');
-    }
-
-    // UI 合成音效：机密解锁 / 确认按键
-    playConfirm() {
-        this.init();
-        const now = this.ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.03, now + idx * 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.05 + 0.1);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now + idx * 0.05);
-            osc.stop(now + idx * 0.05 + 0.1);
-        });
-    }
-
-    // UI 合成音效：故障警告与警报
-    playGlitchWarning() {
-        this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.linearRampToValueAtTime(880, now + 0.15);
-        osc.frequency.linearRampToValueAtTime(110, now + 0.3);
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.35);
-    }
-
-    // 环境音切换开关
-    toggleAmbient() {
-        this.init();
-        if (!this.isAmbientPlaying) {
-            this.ambientGain.gain.setTargetAtTime(0.2, this.ctx.currentTime, 1);
-            this.isAmbientPlaying = true;
-            return true;
-        } else {
-            this.ambientGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.6);
-            this.isAmbientPlaying = false;
-            return false;
+    function syncZone() {
+        ticking = false;
+        if (!ambient.enabled) return;
+        const mid = window.innerHeight / 2;
+        let hit = null;
+        for (const el of zones) {
+            const r = el.getBoundingClientRect();
+            if (r.top <= mid && r.bottom >= mid) { hit = el; break; }
         }
+        if (hit) ambient.setScene(hit.getAttribute('data-ambient'));
+        else if (!ambient.currentScene) ambient.setScene('wind');
     }
 
-    // 播放指定音轨 (1, 2, 3)
-    playTrack(trackNumber) {
-        this.init();
-        const index = trackNumber - 1;
-        if (index < 0 || index >= this.tracks.length) return;
-
-        const track = this.tracks[index];
-        if (this.currentTrackIndex === index && this.isPlayingBGM) {
-            this.pauseBGM();
-            return false;
-        }
-
-        this.currentTrackIndex = index;
-        this.currentTrack = track;
-        this.audioElement.src = track.file;
-        
-        const playPromise = this.audioElement.play();
-        if (playPromise !== undefined) {
-            playPromise.then(() => {
-                this.isPlayingBGM = true;
-                this.updateUI();
-            }).catch(err => {
-                console.warn("Audio autoplay policy prevented playback until user interaction", err);
-            });
-        }
-        return true;
+    function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(syncZone);
     }
 
-    pauseBGM() {
-        this.audioElement.pause();
-        this.isPlayingBGM = false;
-        this.updateUI();
-    }
+    /* ---------- UI 同步 ---------- */
 
-    toggleCurrentBGM() {
-        if (this.isPlayingBGM) {
-            this.pauseBGM();
-        } else {
-            this.playTrack(this.currentTrackIndex !== null ? this.currentTrackIndex + 1 : 1);
-        }
-    }
-
-    nextTrack() {
-        const next = (this.currentTrackIndex !== null ? (this.currentTrackIndex + 1) % this.tracks.length : 0) + 1;
-        this.playTrack(next);
-    }
-
-    setupAudioElementListeners() {
-        this.audioElement.addEventListener('ended', () => {
-            this.nextTrack();
-        });
-    }
-
-    updateUI() {
+    function updateUI() {
         const titleEl = document.getElementById('tape-current-title');
         const statusEl = document.getElementById('tape-status-tag');
         const waveform = document.getElementById('audio-waveform');
-        const buttons = document.querySelectorAll('.track-select-btn');
+        const ambientBtn = document.getElementById('ambient-toggle-btn');
+        const playIcon = document.getElementById('tape-play-label');
 
-        if (titleEl && this.currentTrack) {
-            titleEl.textContent = this.isPlayingBGM ? this.currentTrack.title : `${this.currentTrack.title} [PAUSED]`;
+        const t = tape.tracks[tape.index];
+        if (titleEl) {
+            titleEl.textContent = `0${tape.index + 1} ${t.title} [${t.note}]${tape.playing ? '' : ' · 已停'}`;
         }
-
         if (statusEl) {
-            statusEl.textContent = this.isPlayingBGM ? 'PLAYING' : 'STANDBY';
-            statusEl.className = this.isPlayingBGM 
-                ? 'text-[10px] font-mono px-2 py-0.5 bg-cyan-950/80 border border-cyan-400 text-cyan-300' 
-                : 'text-[10px] font-mono px-2 py-0.5 bg-gray-900 border border-gray-700 text-gray-400';
+            statusEl.textContent = tape.playing ? 'PLAYING' : 'OFF';
+            statusEl.className = tape.playing
+                ? 'text-[10px] font-mono px-2 py-0.5 bg-black border border-white/60 text-white rounded'
+                : 'text-[10px] font-mono px-2 py-0.5 bg-black border border-white/20 text-neutral-500 rounded';
         }
-
-        if (waveform) {
-            if (this.isPlayingBGM) waveform.classList.add('playing');
-            else waveform.classList.remove('playing');
+        if (waveform) waveform.classList.toggle('playing', tape.playing);
+        if (playIcon) playIcon.textContent = tape.playing ? 'PAUSE' : 'PLAY';
+        if (ambientBtn) {
+            ambientBtn.classList.toggle('is-on', ambient.enabled);
+            ambientBtn.setAttribute('aria-pressed', String(ambient.enabled));
+            ambientBtn.title = ambient.enabled ? '环境音：开（点击关闭）' : '环境音：关（点击开启）';
         }
-
-        buttons.forEach((btn, idx) => {
-            if (idx === this.currentTrackIndex && this.isPlayingBGM) {
-                btn.classList.add('border-cyan-400', 'text-cyan-300', 'bg-cyan-950/30');
-            } else {
-                btn.classList.remove('border-cyan-400', 'text-cyan-300', 'bg-cyan-950/30');
-            }
-        });
     }
-}
 
-// 挂载全局音频实例
-window.audioEngine = new RebootAudioEngine();
+    tape.onchange = updateUI;
+
+    /* ---------- 对外接口（兼容旧调用） ---------- */
+
+    window.audioEngine = {
+        ambient,
+        tape,
+
+        // 旧 UI 音效：整体取消
+        playBeep() {},
+        playHover() {},
+        playConfirm() { thud(96, 0.05, 0.28); },
+        playGlitchWarning() { thud(52, 0.09, 0.55); },
+
+        // 环境音
+        toggleAmbient() {
+            const on = ambient.toggle();
+            if (on) syncZone();
+            updateUI();
+            return on;
+        },
+
+        // 配乐
+        toggleCurrentBGM() { return tape.toggle(); },
+        nextTrack() { return tape.next(); },
+        pauseBGM() { tape.pause(); },
+        playTrack(n) {
+            const i = n - 1;
+            if (i < 0 || i >= tape.tracks.length) return false;
+            if (tape.index === i && tape.playing) { tape.pause(); return false; }
+            tape.play(i);
+            return true;
+        },
+
+        updateUI
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        collectZones();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        updateUI();
+    });
+})();

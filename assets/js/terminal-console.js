@@ -198,8 +198,10 @@ class RebootCLIConsole {
                 const trackNum = parseInt(args[0]);
                 if ([1, 2, 3].includes(trackNum)) {
                     if (window.audioEngine) {
-                        window.audioEngine.playTrack(trackNum);
-                        this.log(`<span class="text-cyan-300">>> 现在播放音轨: TAPE_0${trackNum}</span>`);
+                        const started = window.audioEngine.playTrack(trackNum);
+                        this.log(started
+                            ? `<span class="text-cyan-300">>> 现在播放音轨: TAPE_0${trackNum}（6 秒淡入）</span>`
+                            : `<span class="text-gray-400">>> 音轨 TAPE_0${trackNum} 已停止。</span>`);
                     }
                 } else {
                     this.log(`<span class="text-amber-400">用法: play 1 / play 2 / play 3</span>`);
