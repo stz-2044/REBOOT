@@ -195,5 +195,45 @@
     bio.observe(plate);
   })();
 
+  /* ---------- 母神：图上的四处标记 ----------
+     旧版是"生化解剖台"：红色发光探针 + THREAT 等级。改成档案里的一张标注图，
+     点开后只给一段话，不评级，不报警。 */
+  (function initProbes() {
+    const wrap = document.getElementById('probe-plate');
+    const out = document.getElementById('probe-out');
+    if (!wrap || !out) return;
+    const probes = Array.from(wrap.querySelectorAll('.probe'));
+    const idx = out.querySelector('.pr-idx');
+    const body = out.querySelector('.pr-body');
+    const t = out.querySelector('.pr-t');
+    const m = out.querySelector('.pr-m');
+    const x = out.querySelector('.pr-x');
+    probes.forEach((p, i) => {
+      p.addEventListener('click', () => {
+        probes.forEach((q) => q.classList.toggle('on', q === p));
+        body.classList.add('swap');
+        setTimeout(() => {
+          idx.textContent = '0' + (i + 1) + ' / 04';
+          t.textContent = p.dataset.t;
+          m.textContent = p.dataset.m;
+          x.textContent = p.dataset.x;
+          body.classList.remove('swap');
+        }, 320);
+        ambient.thud(56, 0.045, 0.5);
+      });
+    });
+  })();
+
+  /* ---------- 母神：编号 ---------- */
+  (function initCipher() {
+    const c = document.getElementById('cipher');
+    if (!c) return;
+    c.addEventListener('click', () => {
+      const on = c.classList.toggle('on');
+      c.textContent = on ? 'KILLER-MOM' : 'K45-WOM';
+      ambient.thud(62, 0.04, 0.4);
+    });
+  })();
+
   window.archive = { observeReveals, syncAmbient };
 })();

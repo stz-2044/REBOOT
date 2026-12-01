@@ -300,3 +300,81 @@ body::after{
 .burst-plate img{filter:saturate(.9) brightness(.9) contrast(1.05)}
 @media(max-width:820px){.prose-wide{margin-left:clamp(24px,9vw,140px)}}
 @media(prefers-reduced-motion:reduce){.burst-plate.in::after{animation:none}}
+
+/* ============================ 第六章：重启 ============================ */
+/* 缺失的图版：档案里被烧掉的那一张。不补，不猜 */
+.plate-missing{
+  aspect-ratio:2400/1028;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 58%,#0e0f11 0%,#060607 72%);
+  border-top:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft);
+}
+.plate-missing span{font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.42em;color:var(--ash-faint)}
+.climb{margin-top:3.2em}
+@media(max-width:820px){.plate-missing{aspect-ratio:4/3}}
+
+/* ============================ 第七章：母神（红色只在这里） ============================ */
+body{background-color:var(--void);transition:background-color 1.8s var(--ease)}
+body[data-theme="red"]{background-color:#0c0809}
+
+.chapter[data-theme="red"] .chapter-mark{color:var(--red);border-left-color:var(--red-dim)}
+.chapter[data-theme="red"] .chapter-title .en{color:var(--red-dim)}
+.chapter[data-theme="red"] .gutter::before{color:rgba(163,61,53,.06)}
+.chapter[data-theme="red"] .margin{border-top-color:var(--red-faint)}
+.chapter[data-theme="red"] .margin dt{color:var(--red-dim)}
+.chapter[data-theme="red"] .remnant{border-color:var(--red-faint)}
+.chapter[data-theme="red"] .remnant div b{color:var(--red-dim)}
+.chapter[data-theme="red"] .remnant div:last-child{color:var(--red)}
+.chapter[data-theme="red"] .chapter-end .next::before{background:var(--red-dim)}
+.chapter[data-theme="red"] ::selection{background:var(--red);color:#0c0809}
+
+/* 编号：藏在正文里的一个按钮。点一下，编号会说出它真正的意思 */
+.cipher{
+  font:inherit;color:var(--ash);background:none;border:0;padding:0 .15em;cursor:pointer;
+  font-family:var(--mono);font-size:.92em;letter-spacing:.1em;
+  border-bottom:1px solid var(--hair);transition:color .6s var(--ease),border-color .6s var(--ease);
+}
+.cipher:hover{border-bottom-color:var(--ash-dim)}
+.cipher.on{color:var(--red);border-bottom-color:var(--red-dim)}
+
+/* 教义 */
+.creed{
+  margin:2.4em 0 2.6em;padding:.2em 0 .2em 1.6em;
+  border-left:1px solid var(--red-dim);
+  font-family:var(--serif);font-weight:300;font-size:clamp(16px,1.35vw,19px);
+  line-height:2.2;letter-spacing:.06em;color:var(--ash);
+}
+.creed cite{display:block;margin-top:1.4em;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--red-dim);text-transform:uppercase}
+
+/* 探针：细环，不发光，不闪烁 */
+.probe-wrap .probe{
+  position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;border:0;background:none;cursor:pointer;
+  opacity:0;transition:opacity 1.4s var(--ease) 1.6s;
+}
+.probe-wrap.in .probe{opacity:1}
+.probe::before{
+  content:'';position:absolute;inset:10px;border:1px solid rgba(216,212,204,.75);border-radius:50%;
+  transition:inset .5s var(--ease),border-color .5s var(--ease);
+}
+.probe::after{
+  content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;
+  background:rgba(216,212,204,.9);transition:background .5s;
+}
+.probe span{
+  position:absolute;left:34px;top:9px;font-family:var(--mono);font-size:9px;letter-spacing:.24em;
+  color:rgba(216,212,204,.7);text-shadow:0 0 6px rgba(0,0,0,.9);
+}
+.probe:hover::before,.probe.on::before{inset:5px;border-color:var(--red)}
+.probe.on::after{background:var(--red)}
+.probe:focus-visible{outline:1px solid var(--red);outline-offset:2px}
+
+.probe-readout{
+  display:grid;grid-template-columns:64px 1fr;gap:clamp(16px,3vw,38px);
+  padding:clamp(36px,5vw,56px) clamp(24px,9vw,140px) 0;min-height:11em;
+}
+.pr-idx{font-family:var(--mono);font-size:10px;font-weight:300;letter-spacing:.3em;color:var(--red-dim)}
+.pr-body{max-width:34em;transition:opacity .5s var(--ease)}
+.pr-body.swap{opacity:0}
+.pr-t{font-family:var(--serif);font-weight:300;font-size:clamp(20px,2vw,26px);letter-spacing:.08em;color:var(--ash);margin-bottom:.5em}
+.pr-m{font-family:var(--mono);font-size:10px;font-weight:300;letter-spacing:.2em;color:var(--ash-dim);margin-bottom:1.2em}
+.pr-x{font-family:var(--serif);font-weight:300;font-size:clamp(15px,1.15vw,17px);line-height:2.15;letter-spacing:.035em;color:var(--ash-mid)}
+@media(max-width:820px){.probe-readout{grid-template-columns:1fr;gap:10px}}
