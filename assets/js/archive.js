@@ -119,5 +119,59 @@
   syncChapter();
   refreshTape();
 
+  /* ---------- 彩蛋：我感到锈蚀的疼痛 ----------
+     旧版是"长按 2 秒，全屏白光抽搐"。这里改成：把目光停在这一行上，字会一个一个褪掉，
+     松开后又一个一个回来。不需要提示，也不打断阅读。 */
+  (function initRust() {
+    const line = document.getElementById('pain-line');
+    if (!line) return;
+    const text = line.textContent;
+    line.textContent = '';
+    const chars = Array.from(text).map((c) => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = c;
+      line.appendChild(s);
+      return s;
+    });
+    // 疼痛不是均匀的：褪色顺序是随机的，每次都不一样
+    function order() {
+      const idx = chars.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      return idx;
+    }
+    let timers = [];
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+    function rust() {
+      clearTimers();
+      line.classList.add('rusting');
+      chars.forEach((c) => { c.style.opacity = ''; c.style.filter = ''; });
+      order().forEach((i, n) => {
+        timers.push(setTimeout(() => {
+          chars[i].style.opacity = '.04';
+          chars[i].style.filter = 'blur(1.4px)';
+          chars[i].style.transform = 'translateY(' + (Math.random() * 3 - 1.5).toFixed(1) + 'px)';
+          ambient.thud(70 + Math.random() * 20, 0.018, 0.22);
+        }, 380 * n));
+      });
+    }
+    function restore() {
+      clearTimers();
+      line.classList.remove('rusting');
+      order().forEach((i, n) => {
+        timers.push(setTimeout(() => {
+          chars[i].style.opacity = '';
+          chars[i].style.filter = '';
+          chars[i].style.transform = '';
+        }, 220 * n));
+      });
+    }
+    ['mouseenter', 'touchstart'].forEach((ev) => line.addEventListener(ev, rust, { passive: true }));
+    ['mouseleave', 'touchend', 'touchcancel'].forEach((ev) => line.addEventListener(ev, restore));
+  })();
+
   window.archive = { observeReveals, syncAmbient };
 })();

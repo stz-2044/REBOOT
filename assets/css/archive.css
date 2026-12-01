@@ -249,3 +249,16 @@ body::after{
   .plate img{transform:none}
   .cover-foot .drop::after{animation:none;display:none}
 }
+
+/* ============================ 第二章：铁骸 ============================ */
+/* 序列烙印：像被压印进金属的编号，不发光 */
+.brand-stamp{
+  display:inline-block;padding:4px 10px 4px 12px;
+  border:1px solid var(--hair);color:var(--ash-mid)!important;
+  letter-spacing:.3em;
+  text-shadow:0 1px 0 rgba(0,0,0,.6),0 -1px 0 rgba(216,212,204,.08);
+  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(216,212,204,.03));
+}
+/* 最后一行：自白。单独拉开，不加任何装饰 */
+#pain-line{margin-top:2.4em;margin-bottom:0;letter-spacing:.12em;cursor:default;user-select:none}
+#pain-line .ch{display:inline-block;transition:opacity 2.6s var(--ease),transform 2.6s var(--ease),filter 2.6s var(--ease)}
