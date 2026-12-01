@@ -1,0 +1,251 @@
+/* ==========================================================================
+   深穹纪秘史 · 档案样式
+   设计语言：被挖出来、正在褪色的档案。
+   宋体 = 人的声音（叙事）；等宽 = 机器的残留（注记）。母神之前零红色。
+   ========================================================================== */
+:root{
+  --void:#08090a;
+  --ash:#d8d4cc;
+  --ash-mid:#9c9891;
+  --ash-dim:#5c5a56;
+  --ash-faint:#35332f;
+  --hair:rgba(216,212,204,.13);
+  --hair-soft:rgba(216,212,204,.06);
+  --cold:#9db4c2;
+  --red:#a33d35;
+  --red-dim:#5e2723;
+  --red-faint:#2b1412;
+  --serif:'Noto Serif SC',serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--void);color:var(--ash);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{overflow-x:hidden;transition:color 1.2s}
+a{color:inherit}
+
+/* 颗粒：极淡，只为了让纯黑不死板 */
+body::after{
+  content:'';position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.028;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--ash);color:var(--void)}
+
+/* 进入视口才缓慢浮现，不做弹跳 */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity 1.5s var(--ease),transform 1.5s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============================ 扉页 ============================ */
+.cover{
+  position:relative;min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(28px,6vw,64px) clamp(24px,9vw,140px);
+  overflow:hidden;
+}
+/* 旧纪天穹：只作为记忆存在，糊掉、压暗、被四边吞没 */
+.cover-ghost{
+  position:absolute;inset:-4%;z-index:0;pointer-events:none;
+  background:url('../images/web/image_4.jpg') center/cover no-repeat;
+  opacity:.13;filter:blur(2px) saturate(.5) brightness(.7);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 8%,rgba(0,0,0,.55) 42%,transparent 78%);
+  mask-image:radial-gradient(ellipse at 50% 42%,#000 8%,rgba(0,0,0,.55) 42%,transparent 78%);
+}
+.cover-ghost::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,var(--void) 0%,transparent 30%,transparent 62%,var(--void) 100%)}
+
+.cover-meta{
+  position:absolute;top:clamp(22px,4vw,40px);left:clamp(24px,9vw,140px);right:clamp(24px,9vw,140px);
+  display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:10px;font-weight:300;
+  letter-spacing:.34em;text-transform:uppercase;color:var(--ash-faint);
+}
+.cover-inner{position:relative;z-index:1;max-width:min(980px,100%)}
+
+.kicker{display:flex;align-items:center;gap:16px;margin-bottom:clamp(30px,5vw,54px)}
+.kicker span{font-family:var(--mono);font-size:10px;font-weight:300;letter-spacing:.3em;color:var(--ash-dim)}
+.kicker i{display:block;width:44px;height:1px;background:var(--hair);flex:none}
+
+.poem{
+  font-family:var(--serif);font-weight:200;
+  font-size:clamp(20px,3.5vw,50px);
+  line-height:1.92;letter-spacing:.05em;color:var(--ash);
+}
+.poem b{display:block;text-wrap:balance}
+.poem b:last-child{font-weight:300}
+
+.cover-rule{width:1px;height:64px;background:var(--hair);margin:clamp(34px,5vw,56px) 0 22px}
+.cover-note{font-family:var(--mono);font-size:11px;font-weight:300;line-height:2.2;letter-spacing:.12em;color:var(--ash-dim)}
+.cover-note em{font-style:normal;color:var(--ash-mid)}
+
+.cover-foot{
+  position:absolute;bottom:clamp(24px,4vw,42px);left:clamp(24px,9vw,140px);
+  display:flex;align-items:center;gap:14px;z-index:1;
+}
+.cover-foot span{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ash-faint)}
+.cover-foot .drop{position:relative;width:1px;height:52px;background:var(--hair-soft);overflow:hidden}
+.cover-foot .drop::after{
+  content:'';position:absolute;left:0;top:-100%;width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent,var(--ash-mid),transparent);
+  animation:drop 3.2s var(--ease) infinite;
+}
+@keyframes drop{0%{top:-100%}70%,100%{top:100%}}
+
+/* ============================ 声音控制 ============================ */
+.sound-panel{
+  position:fixed;right:clamp(16px,4vw,38px);bottom:clamp(16px,4vw,32px);z-index:70;
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+}
+.sound-toggle{
+  display:flex;align-items:center;gap:9px;
+  background:none;border:0;cursor:pointer;
+  font-family:var(--mono);font-size:9px;font-weight:300;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--ash-faint);
+  padding:5px 2px;transition:color .5s var(--ease);
+}
+.sound-toggle:hover{color:var(--ash)}
+.sound-toggle.on{color:var(--ash-dim)}
+.sound-toggle .bars{display:flex;align-items:flex-end;gap:2px;height:11px;width:11px}
+.sound-toggle .bars i{display:block;width:1.5px;height:3px;background:currentColor;opacity:.5}
+.sound-toggle.on .bars i{animation:bar 1.5s ease-in-out infinite;opacity:1}
+.sound-toggle.on .bars i:nth-child(1){animation-delay:0s}
+.sound-toggle.on .bars i:nth-child(2){animation-delay:.22s}
+.sound-toggle.on .bars i:nth-child(3){animation-delay:.44s}
+.sound-toggle.on .bars i:nth-child(4){animation-delay:.11s}
+@keyframes bar{0%,100%{height:3px}50%{height:11px}}
+.sound-toggle.tape .bars i{width:0;height:0}
+.sound-toggle.tape .bars::before{content:'';display:block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
+.sound-toggle.tape.on .bars::before{background:currentColor}
+.sound-toggle .cue{font-size:8px;letter-spacing:.2em;opacity:.55;margin-left:2px}
+
+/* ============================ 章节导航 ============================ */
+.chap-nav{
+  position:fixed;left:clamp(10px,1.6vw,26px);top:50%;transform:translateY(-50%);z-index:65;
+  display:flex;flex-direction:column;gap:2px;
+  opacity:0;pointer-events:none;transition:opacity .9s var(--ease);
+}
+.chap-nav.show{opacity:1;pointer-events:auto}
+.chap-nav a{
+  display:flex;align-items:center;gap:10px;padding:6px 0;
+  font-family:var(--mono);font-size:9px;font-weight:300;letter-spacing:.2em;
+  color:var(--ash-faint);text-decoration:none;transition:color .5s;
+}
+.chap-nav a i{display:block;width:10px;height:1px;background:currentColor;transition:width .6s var(--ease)}
+.chap-nav a span{opacity:0;white-space:nowrap;transition:opacity .5s}
+.chap-nav a:hover,.chap-nav a.on{color:var(--ash-mid)}
+.chap-nav a.on i{width:24px}
+.chap-nav a:hover span,.chap-nav a.on span{opacity:1}
+@media(max-width:1100px){.chap-nav{display:none}}
+
+/* ============================ 章节通用 ============================ */
+.chapter{position:relative;padding-top:clamp(80px,12vw,150px)}
+
+.chapter-head{
+  display:grid;grid-template-columns:64px 1fr;gap:clamp(16px,3vw,38px);
+  padding:0 clamp(24px,9vw,140px);margin-bottom:clamp(38px,6vw,66px);
+  align-items:start;
+}
+.chapter-mark{
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:var(--serif);font-weight:300;font-size:13px;
+  letter-spacing:.5em;color:var(--ash-mid);padding-top:4px;
+  border-left:1px solid var(--hair);padding-left:14px;
+}
+.chapter-title h1{
+  font-family:var(--serif);font-weight:200;
+  font-size:clamp(38px,8vw,104px);line-height:1.08;letter-spacing:.02em;
+}
+.chapter-title .en{
+  display:block;margin-top:18px;
+  font-family:var(--mono);font-size:10px;font-weight:300;
+  letter-spacing:.36em;text-transform:uppercase;color:var(--ash-faint);
+}
+
+/* 图版：整幅出血，不裁切成卡片 */
+.plate{position:relative;width:100%;background:#000;overflow:hidden}
+.plate img{
+  display:block;width:100%;height:auto;aspect-ratio:2400/1028;object-fit:cover;
+  filter:saturate(.82) brightness(.94) contrast(1.02);
+  transform:scale(1.05);transition:transform 2.6s var(--ease),filter 1.2s;
+}
+.plate.r2 img{aspect-ratio:2/1}
+.plate.in img{transform:scale(1)}
+.plate-cap{
+  display:grid;grid-template-columns:64px 1fr;gap:clamp(16px,3vw,38px);
+  padding:14px clamp(24px,9vw,140px) 0;
+  font-family:var(--mono);font-size:10px;font-weight:300;
+  letter-spacing:.24em;color:var(--ash-faint);text-transform:uppercase;
+}
+
+/* 正文：左侧留白，右侧边注 */
+.body-grid{
+  display:grid;grid-template-columns:64px 1fr minmax(0,.55fr);
+  gap:clamp(16px,3vw,38px);
+  padding:clamp(56px,9vw,110px) clamp(24px,9vw,140px) 0;
+  max-width:1500px;
+}
+.gutter{position:relative}
+/* 章节水印：一个大到看不清的字，只作为重量存在 */
+.gutter::before{
+  content:attr(data-mark);
+  position:absolute;left:-14px;top:-30px;
+  font-family:var(--serif);font-weight:200;
+  font-size:clamp(120px,16vw,240px);line-height:1;
+  color:rgba(216,212,204,.035);pointer-events:none;user-select:none;
+}
+.prose{position:relative;max-width:34em}
+.prose .lead{
+  font-family:var(--serif);font-weight:300;
+  font-size:clamp(20px,2.2vw,27px);line-height:1.85;
+  letter-spacing:.04em;color:var(--ash);margin-bottom:1.8em;
+}
+.prose p{
+  font-family:var(--serif);font-weight:300;
+  font-size:clamp(15px,1.15vw,17px);line-height:2.15;
+  letter-spacing:.035em;color:var(--ash-mid);margin-bottom:1.7em;
+}
+.prose p strong{font-weight:400;color:var(--ash)}
+
+/* 机器的声音：等宽、极小、极稀疏 */
+.margin{
+  padding-top:.6em;border-top:1px solid var(--hair-soft);
+  font-family:var(--mono);font-size:10px;font-weight:300;
+  line-height:2.3;letter-spacing:.16em;color:var(--ash-dim);
+}
+.margin dt{color:var(--ash-faint);letter-spacing:.28em;text-transform:uppercase;margin-bottom:6px}
+.margin dd{margin-bottom:22px}
+.margin dd:last-child{margin-bottom:0}
+
+/* 档案残片：一条静态的读数，不是仪表盘 */
+.remnant{
+  margin-top:clamp(64px,10vw,120px);
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  padding:clamp(26px,4vw,40px) clamp(24px,9vw,140px);
+  display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,54px);align-items:baseline;
+}
+.remnant div{font-family:var(--mono);font-weight:300;font-size:11px;letter-spacing:.2em;color:var(--ash-dim)}
+.remnant div b{display:block;font-weight:300;font-size:9px;letter-spacing:.3em;color:var(--ash-faint);margin-bottom:8px;text-transform:uppercase}
+.remnant div:last-child{color:var(--ash)}
+
+.chapter-end{
+  padding:clamp(80px,12vw,150px) clamp(24px,9vw,140px) clamp(90px,14vw,170px);
+  display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ash-faint);text-transform:uppercase;
+}
+.chapter-end a{text-decoration:none;transition:color .5s}
+.chapter-end a:hover{color:var(--ash-mid)}
+.chapter-end .next{color:var(--ash-dim)}
+.chapter-end .next::before{content:'';display:inline-block;width:26px;height:1px;background:var(--hair);vertical-align:middle;margin-right:12px}
+
+/* @@APPEND */
+
+@media(max-width:820px){
+  .chapter-head,.plate-cap,.body-grid{grid-template-columns:1fr;gap:16px}
+  .chapter-mark{writing-mode:horizontal-tb;border-left:0;padding-left:0;border-top:1px solid var(--hair);padding-top:10px;letter-spacing:.4em}
+  .gutter{display:none}
+  .plate img{aspect-ratio:4/3}
+  .plate.r2 img{aspect-ratio:4/3}
+}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .plate img{transform:none}
+  .cover-foot .drop::after{animation:none;display:none}
+}

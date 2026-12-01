@@ -7,249 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600&family=JetBrains+Mono:wght@200;300;400&display=swap" rel="stylesheet">
-<style>
-:root{
-  --void:#08090a;
-  --ash:#d8d4cc;
-  --ash-mid:#9c9891;
-  --ash-dim:#5c5a56;
-  --ash-faint:#35332f;
-  --hair:rgba(216,212,204,.13);
-  --hair-soft:rgba(216,212,204,.06);
-  --cold:#9db4c2;
-  --serif:'Noto Serif SC',serif;
-  --mono:'JetBrains Mono',monospace;
-  --ease:cubic-bezier(.16,1,.3,1);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{background:var(--void);color:var(--ash);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
-body{overflow-x:hidden}
-
-/* 颗粒：极淡，只为了让纯黑不死板 */
-body::after{
-  content:'';position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.028;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-::selection{background:var(--ash);color:var(--void)}
-
-/* 通用：进入视口才缓慢浮现，不做弹跳 */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity 1.5s var(--ease),transform 1.5s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-
-/* ============================ 扉页 ============================ */
-.cover{
-  position:relative;min-height:100svh;
-  display:flex;flex-direction:column;justify-content:center;
-  padding:clamp(28px,6vw,64px) clamp(24px,9vw,140px);
-  overflow:hidden;
-}
-/* 旧纪天穹：只作为记忆存在，糊掉、压暗、被四边吞没 */
-.cover-ghost{
-  position:absolute;inset:-4%;z-index:0;pointer-events:none;
-  background:url('assets/images/image_4.png') center/cover no-repeat;
-  opacity:.13;filter:blur(2px) saturate(.5) brightness(.7);
-  -webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 8%,rgba(0,0,0,.55) 42%,transparent 78%);
-  mask-image:radial-gradient(ellipse at 50% 42%,#000 8%,rgba(0,0,0,.55) 42%,transparent 78%);
-}
-.cover-ghost::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,var(--void) 0%,transparent 30%,transparent 62%,var(--void) 100%)}
-
-.cover-meta{
-  position:absolute;top:clamp(22px,4vw,40px);left:clamp(24px,9vw,140px);right:clamp(24px,9vw,140px);
-  display:flex;justify-content:space-between;
-  font-family:var(--mono);font-size:10px;font-weight:300;
-  letter-spacing:.34em;text-transform:uppercase;color:var(--ash-faint);
-}
-.cover-inner{position:relative;z-index:1;max-width:760px}
-
-.kicker{display:flex;align-items:center;gap:16px;margin-bottom:clamp(30px,5vw,54px)}
-.kicker span{font-family:var(--mono);font-size:10px;font-weight:300;letter-spacing:.3em;color:var(--ash-dim)}
-.kicker i{display:block;width:44px;height:1px;background:var(--hair);flex:none}
-
-.poem{
-  font-family:var(--serif);font-weight:200;
-  font-size:clamp(26px,4.4vw,54px);
-  line-height:1.92;letter-spacing:.05em;
-  color:var(--ash);
-}
-.poem b{display:block}
-.poem b:last-child{color:var(--ash);font-weight:300}
-
-.cover-rule{width:1px;height:64px;background:var(--hair);margin:clamp(34px,5vw,56px) 0 22px}
-.cover-note{font-family:var(--mono);font-size:11px;font-weight:300;line-height:2.2;letter-spacing:.12em;color:var(--ash-dim)}
-.cover-note em{font-style:normal;color:var(--ash-mid)}
-
-.cover-foot{
-  position:absolute;bottom:clamp(24px,4vw,42px);left:clamp(24px,9vw,140px);
-  display:flex;align-items:center;gap:14px;z-index:1;
-}
-.cover-foot span{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ash-faint)}
-.cover-foot .drop{position:relative;width:1px;height:52px;background:var(--hair-soft);overflow:hidden}
-.cover-foot .drop::after{
-  content:'';position:absolute;left:0;top:-100%;width:1px;height:100%;
-  background:linear-gradient(to bottom,transparent,var(--ash-mid),transparent);
-  animation:drop 3.2s var(--ease) infinite;
-}
-@keyframes drop{0%{top:-100%}70%,100%{top:100%}}
-
-/* 声音控制：固定在右下，不抢视线 */
-.sound-panel{
-  position:fixed;right:clamp(16px,4vw,38px);bottom:clamp(16px,4vw,32px);z-index:70;
-  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
-}
-.sound-toggle{
-  display:flex;align-items:center;gap:9px;
-  background:none;border:0;cursor:pointer;
-  font-family:var(--mono);font-size:9px;font-weight:300;
-  letter-spacing:.26em;text-transform:uppercase;color:var(--ash-faint);
-  padding:5px 2px;transition:color .5s var(--ease);
-}
-.sound-toggle:hover{color:var(--ash)}
-.sound-toggle.on{color:var(--ash-dim)}
-.sound-toggle .bars{display:flex;align-items:flex-end;gap:2px;height:11px;width:11px}
-.sound-toggle .bars i{display:block;width:1.5px;height:3px;background:currentColor;opacity:.5}
-.sound-toggle.on .bars i{animation:bar 1.5s ease-in-out infinite;opacity:1}
-.sound-toggle.on .bars i:nth-child(1){animation-delay:0s}
-.sound-toggle.on .bars i:nth-child(2){animation-delay:.22s}
-.sound-toggle.on .bars i:nth-child(3){animation-delay:.44s}
-.sound-toggle.on .bars i:nth-child(4){animation-delay:.11s}
-@keyframes bar{0%,100%{height:3px}50%{height:11px}}
-/* 磁带开关：用一个小方点表示，和上面区分开 */
-.sound-toggle.tape .bars i{width:0;height:0}
-.sound-toggle.tape .bars::before{
-  content:'';display:block;width:7px;height:7px;
-  border:1px solid currentColor;border-radius:50%;
-}
-.sound-toggle.tape.on .bars::before{background:currentColor}
-.sound-toggle .cue{font-size:8px;letter-spacing:.2em;opacity:.55;margin-left:2px}
-
-/* ============================ 第一章 ============================ */
-.chapter{position:relative;padding-top:clamp(80px,12vw,150px)}
-
-.chapter-head{
-  display:grid;grid-template-columns:64px 1fr;gap:clamp(16px,3vw,38px);
-  padding:0 clamp(24px,9vw,140px);margin-bottom:clamp(38px,6vw,66px);
-  align-items:start;
-}
-.chapter-mark{
-  writing-mode:vertical-rl;text-orientation:upright;
-  font-family:var(--serif);font-weight:300;font-size:13px;
-  letter-spacing:.5em;color:var(--ash-mid);padding-top:4px;
-  border-left:1px solid var(--hair);padding-left:14px;
-}
-.chapter-title h1{
-  font-family:var(--serif);font-weight:200;
-  font-size:clamp(38px,8vw,104px);line-height:1.08;letter-spacing:.02em;
-}
-.chapter-title .en{
-  display:block;margin-top:18px;
-  font-family:var(--mono);font-size:10px;font-weight:300;
-  letter-spacing:.36em;text-transform:uppercase;color:var(--ash-faint);
-}
-
-/* 图版：整幅出血，不裁切成卡片 */
-.plate{position:relative;width:100%;background:#000;overflow:hidden}
-.plate img{
-  display:block;width:100%;height:auto;aspect-ratio:1021/435;object-fit:cover;
-  filter:saturate(.82) brightness(.94) contrast(1.02);
-  transform:scale(1.05);transition:transform 2.6s var(--ease),filter 1.2s;
-}
-.plate.in img{transform:scale(1)}
-.plate-cap{
-  display:grid;grid-template-columns:64px 1fr;gap:clamp(16px,3vw,38px);
-  padding:14px clamp(24px,9vw,140px) 0;
-  font-family:var(--mono);font-size:10px;font-weight:300;
-  letter-spacing:.24em;color:var(--ash-faint);text-transform:uppercase;
-}
-.plate-cap i{display:block;width:100%;height:1px;margin-top:5px;background:var(--hair-soft)}
-
-/* 正文：左侧留白，右侧边注 */
-.body-grid{
-  display:grid;grid-template-columns:64px 1fr minmax(0,.55fr);
-  gap:clamp(16px,3vw,38px);
-  padding:clamp(56px,9vw,110px) clamp(24px,9vw,140px) 0;
-  max-width:1500px;
-}
-.gutter{position:relative}
-/* 章节水印：一个大到看不清的字，只作为重量存在 */
-.gutter::before{
-  content:'雪';
-  position:absolute;left:-14px;top:-30px;
-  font-family:var(--serif);font-weight:200;
-  font-size:clamp(120px,16vw,240px);line-height:1;
-  color:rgba(216,212,204,.035);pointer-events:none;user-select:none;
-}
-.prose{position:relative;max-width:34em}
-.prose .lead{
-  font-family:var(--serif);font-weight:300;
-  font-size:clamp(20px,2.2vw,27px);line-height:1.85;
-  letter-spacing:.04em;color:var(--ash);
-  margin-bottom:1.8em;
-}
-.prose p{
-  font-family:var(--serif);font-weight:300;
-  font-size:clamp(15px,1.15vw,17px);line-height:2.15;
-  letter-spacing:.035em;color:var(--ash-mid);
-  margin-bottom:1.7em;text-indent:0;
-}
-.prose p strong{font-weight:400;color:var(--ash)}
-
-/* 机器的声音：等宽、极小、极稀疏 */
-.margin{
-  padding-top:.6em;
-  border-top:1px solid var(--hair-soft);
-  font-family:var(--mono);font-size:10px;font-weight:300;
-  line-height:2.3;letter-spacing:.16em;color:var(--ash-dim);
-}
-.margin dt{color:var(--ash-faint);letter-spacing:.28em;text-transform:uppercase;margin-bottom:6px}
-.margin dd{margin-bottom:22px}
-.margin dd:last-child{margin-bottom:0}
-
-/* 档案残片：一条静态的读数，不是仪表盘 */
-.remnant{
-  margin-top:clamp(64px,10vw,120px);
-  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
-  padding:clamp(26px,4vw,40px) clamp(24px,9vw,140px);
-  display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,54px);
-  align-items:baseline;
-}
-.remnant div{font-family:var(--mono);font-weight:300;font-size:11px;letter-spacing:.2em;color:var(--ash-dim)}
-.remnant div b{display:block;font-weight:300;font-size:9px;letter-spacing:.3em;color:var(--ash-faint);margin-bottom:8px;text-transform:uppercase}
-.remnant div:last-child{color:var(--ash)}
-
-/* 章节收尾 */
-.chapter-end{
-  padding:clamp(80px,12vw,150px) clamp(24px,9vw,140px) clamp(90px,14vw,170px);
-  display:flex;justify-content:space-between;align-items:baseline;
-  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ash-faint);
-  text-transform:uppercase;
-}
-.chapter-end .next{color:var(--ash-dim)}
-.chapter-end .next::before{content:'';display:inline-block;width:26px;height:1px;background:var(--hair);vertical-align:middle;margin-right:12px}
-
-/* 样板说明 */
-.dev-note{
-  border-top:1px solid var(--hair-soft);
-  padding:clamp(40px,7vw,80px) clamp(24px,9vw,140px);
-  font-family:var(--mono);font-size:10px;font-weight:300;
-  line-height:2.2;letter-spacing:.14em;color:var(--ash-faint);
-  max-width:900px;
-}
-.dev-note b{display:block;color:var(--ash-dim);letter-spacing:.28em;margin-bottom:12px}
-
-@media(max-width:820px){
-  .chapter-head,.plate-cap,.body-grid{grid-template-columns:1fr;gap:16px}
-  .chapter-mark{writing-mode:horizontal-tb;border-left:0;padding-left:0;border-top:1px solid var(--hair);padding-top:10px;letter-spacing:.4em}
-  .gutter{display:none}
-  .plate img{aspect-ratio:4/3}
-  .plate-cap{display:block}
-  .plate-cap i{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  .reveal{opacity:1;transform:none;transition:none}
-  .plate img{transform:none}
-  .cover-foot .drop::after{animation:none;display:none}
-}
-</style>
+<link rel="stylesheet" href="assets/css/archive.css">
 </head>
 <body>
 
@@ -284,7 +42,7 @@ body::after{
 </header>
 
 <!-- 第一章 -->
-<section class="chapter" data-ambient="wind">
+<section class="chapter" id="ch1" data-ambient="wind" data-chap="Ⅰ 灰雪">
   <div class="chapter-head reveal">
     <div class="chapter-mark">第一章 · 灰雪</div>
     <div class="chapter-title">
@@ -294,7 +52,7 @@ body::after{
   </div>
 
   <figure class="plate reveal">
-    <img src="assets/images/image_0.png" alt="核冬地表废土：灰雪覆盖的空城">
+    <img src="assets/images/web/image_0.jpg" alt="核冬地表废土：灰雪覆盖的空城">
   </figure>
 
   <div class="plate-cap">
@@ -303,7 +61,7 @@ body::after{
   </div>
 
   <div class="body-grid">
-    <div class="gutter"></div>
+    <div class="gutter" data-mark="雪"></div>
 
     <div class="prose">
       <p class="lead reveal">他们造出仿生躯壳，重返地表。<br>迎接他们的只有空荡的荒原。</p>
@@ -331,15 +89,13 @@ body::after{
 
   <div class="chapter-end">
     <span>第二章 · 铁骸</span>
-    <span class="next">沿同一条线继续下潜</span>
+    <a class="next" href="#ch2">沿同一条线继续下潜</a>
   </div>
 </section>
 
-<div class="dev-note">
-  <b>样板说明</b>
-  本页只替换了扉页与第一章，其余章节未动。右下角可开启环境音。<br>
-  声音分两层：一层是随滚动换场的环境音（灰雪为寒风），全部实时合成，无新音频文件；另一层是你原有的三首 BGM，保留但默认关闭。
-</div>
+<!-- @@CHAPTERS -->
+
+<nav class="chap-nav" id="chap-nav" aria-label="章节"></nav>
 
 <div class="sound-panel">
   <button class="sound-toggle" id="sound-toggle" aria-label="切换环境音">
@@ -354,73 +110,6 @@ body::after{
 </div>
 
 <script src="assets/js/ambient-engine.js"></script>
-<script>
-/* ---------- 进入视口渐显 ---------- */
-const io = new IntersectionObserver((es)=>{
-  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-},{threshold:.12,rootMargin:'0px 0px -8% 0px'});
-document.querySelectorAll('.reveal').forEach((el,i)=>{
-  el.style.transitionDelay = (i%4)*90 + 'ms';
-  io.observe(el);
-});
-
-/* ---------- 随滚动换场的环境音 ---------- */
-const ambient = new RebootAmbientEngine();
-const tape = new RebootTapeDeck();
-
-const toggle = document.getElementById('sound-toggle');
-const toggleLabel = document.getElementById('sound-toggle-label');
-const tapeBtn = document.getElementById('tape-toggle');
-const tapeLabel = document.getElementById('tape-toggle-label');
-const tapeName = document.getElementById('tape-track-name');
-
-// 记录每个带 data-ambient 的区块，滚动时选中"占据视口中线的那一块"
-const zones = Array.from(document.querySelectorAll('[data-ambient]'));
-
-function syncAmbientZone(){
-  if (!ambient.enabled) return;
-  const mid = window.innerHeight * 0.5;
-  let active = null;
-  zones.forEach(z=>{
-    const r = z.getBoundingClientRect();
-    if (r.top <= mid && r.bottom >= mid) active = z;
-  });
-  if (active) ambient.setScene(active.dataset.ambient);
-}
-
-let rafPending = false;
-window.addEventListener('scroll', ()=>{
-  if (rafPending) return;
-  rafPending = true;
-  requestAnimationFrame(()=>{ rafPending = false; syncAmbientZone(); });
-}, {passive:true});
-
-toggle.addEventListener('click', ()=>{
-  const on = ambient.toggle();
-  toggle.classList.toggle('on', on);
-  toggleLabel.textContent = on ? '环境音 开' : '环境音 关';
-  if (on) {
-    syncAmbientZone();
-    if (!ambient.currentScene) ambient.setScene('wind');
-  }
-});
-
-async function refreshTape(){
-  tapeBtn.classList.toggle('on', tape.playing);
-  tapeLabel.textContent = tape.playing ? '配乐 开' : '配乐 关';
-  const t = tape.tracks[tape.index];
-  tapeName.textContent = tape.playing ? `${t.title} · ${t.note}` : '';
-}
-
-tapeBtn.addEventListener('click', async ()=>{
-  toggleLabel.blur();
-  if (tape.playing) { tape.pause(); }
-  else { await tape.play(); }
-  refreshTape();
-});
-
-// 声音默认全关，由用户主动开启（不违反自动播放策略）
-refreshTape();
-</script>
+<script src="assets/js/archive.js"></script>
 </body>
 </html>

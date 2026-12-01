@@ -78,6 +78,100 @@ class RebootAmbientEngine {
         this.scenes.hum = this.buildHum();
         this.scenes.deep = this.buildDeep();
         this.scenes.static = this.buildStatic();
+        this.scenes.press = this.buildPress();
+        this.scenes.rumble = this.buildRumble();
+    }
+
+    /** 铁骸：装配线。极低的机械底噪 + 约 2 秒一次的冲压脉动，像隔着几层厂房听见的。 */
+    buildPress() {
+        const out = this.ctx.createGain();
+        out.gain.value = 0;
+        out.connect(this.master);
+
+        // 底噪：压得很低的棕色噪声感
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 180;
+        const bed = this.ctx.createGain();
+        bed.gain.value = 2.4;
+        src.connect(lp);
+        lp.connect(bed);
+        bed.connect(out);
+        src.start();
+
+        // 冲压脉动：46Hz + 92Hz，被 0.5Hz 正弦推成 0~1 的起伏
+        const pulse = this.ctx.createGain();
+        pulse.gain.value = 0.5;
+        pulse.connect(out);
+        [[46, 0.34], [92, 0.1]].forEach(([f, a]) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            const g = this.ctx.createGain();
+            g.gain.value = a;
+            osc.connect(g);
+            g.connect(pulse);
+            osc.start();
+        });
+        const lfo = this.ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.5;
+        const depth = this.ctx.createGain();
+        depth.gain.value = 0.5;
+        lfo.connect(depth);
+        depth.connect(pulse.gain);
+        lfo.start();
+
+        return { out, level: 0.26 };
+    }
+
+    /** 不周：远方的轰鸣。很低、很慢，像地平线另一侧在持续坍塌。 */
+    buildRumble() {
+        const out = this.ctx.createGain();
+        out.gain.value = 0;
+        out.connect(this.master);
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 160;
+        lp.Q.value = 0.8;
+
+        const swell = this.ctx.createGain();
+        swell.gain.value = 3.0;
+        const swellLfo = this.ctx.createOscillator();
+        swellLfo.type = 'sine';
+        swellLfo.frequency.value = 0.07;
+        const swellDepth = this.ctx.createGain();
+        swellDepth.gain.value = 1.4;
+        swellLfo.connect(swellDepth);
+        swellDepth.connect(swell.gain);
+
+        src.connect(lp);
+        lp.connect(swell);
+        swell.connect(out);
+
+        // 极薄一层中频，让轰鸣有"距离"
+        const mid = this.ctx.createBiquadFilter();
+        mid.type = 'bandpass';
+        mid.frequency.value = 320;
+        mid.Q.value = 0.7;
+        const midGain = this.ctx.createGain();
+        midGain.gain.value = 0.22;
+        src.connect(mid);
+        mid.connect(midGain);
+        midGain.connect(out);
+
+        src.start();
+        swellLfo.start();
+
+        return { out, level: 0.3 };
     }
 
     /**
@@ -258,17 +352,42 @@ class RebootAmbientEngine {
     setScene(name) {
         if (!this.built || !this.enabled) return;
         if (name === this.currentScene) return;
-        if (name && !this.scenes[name]) return;
+        // 'silence' 是特殊场景：所有声音在约 0.3 秒内硬切，用于"虚爆"这类时间静止的段落
+        const silent = name === 'silence';
+        if (name && !silent && !this.scenes[name]) return;
 
         const t = this.ctx.currentTime;
         Object.keys(this.scenes).forEach(key => {
             const scene = this.scenes[key];
-            const target = (key === name) ? scene.level : 0;
+            const target = (!silent && key === name) ? scene.level : 0;
+            const tc = silent ? 0.1 : (key === name ? 2.2 : 1.4);
             scene.out.gain.cancelScheduledValues(t);
-            scene.out.gain.setTargetAtTime(target, t, key === name ? 2.2 : 1.4);
+            scene.out.gain.setTargetAtTime(target, t, tc);
         });
 
         this.currentScene = name || null;
+    }
+
+    /** 低频闷响：像隔着金属板敲了一下。仅在环境音开启时发声，供彩蛋使用。 */
+    thud(freq = 90, level = 0.05, seconds = 0.3) {
+        if (!this.enabled || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.6, t + seconds);
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 420;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(level, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(this.limiter);
+        osc.start(t);
+        osc.stop(t + seconds + 0.05);
     }
 
     /* ---------------- 开关 ---------------- */
